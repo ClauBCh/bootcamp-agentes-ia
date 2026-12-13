@@ -23,6 +23,8 @@
   "datos_comprobados": "ERP: proveedor P-101 existe y está vigente. El estado de F-910 no se comprobó.",
   "evidencia": {
     "herramienta_llamadas": 1,
+    "erp_intentos": null,
+    "erp_reintento": null,
     "herramienta": [
       {
         "herramienta": "consultar_proveedor_erp",
@@ -56,7 +58,7 @@
     "umbral_distancia": 0.38
   },
   "respuesta_proveedor": "Hemos recibido su comunicación y la registramos. El caso será revisado por el área correspondiente.",
-  "procesado_en": "2026-12-13T19:25:22.536Z",
+  "procesado_en": "2026-12-13T20:07:13.599Z",
   "subworkflows": {
     "sf01_errores_http": {
       "codigo_http": 200,
@@ -68,14 +70,14 @@
     "sf03_persistencia": {
       "reclamo_id": "MSG-F1",
       "operacion": "actualizado",
-      "timestamp": "2026-12-13T19:25:22.577Z"
+      "timestamp": "2026-12-13T20:07:13.654Z"
     },
     "sf02_notificacion": {
       "enviado": false,
       "modo": "simulado",
       "motivo_no_envio": "Avance 2: el envío real por Gmail se activa en la siguiente etapa",
-      "message_id": "SIM-1797189922644",
-      "timestamp": "2026-12-13T19:25:22.644Z",
+      "message_id": "SIM-1797192433740",
+      "timestamp": "2026-12-13T20:07:13.740Z",
       "tipo_alerta": "derivacion_area",
       "thread_id": "THR-REC-01",
       "vista_previa": {

@@ -4,7 +4,7 @@
 Clasifica los correos de reclamo que los proveedores envían a Adquisiciones de Calbuco (Caso D). Verifica al proveedor en el ERP, consulta las políticas del caso en una base vectorial y propone el área responsable. Las decisiones financieras, de identificación dudosa o de varios asuntos se derivan a una persona.
 
 **Modelo:** Groq `openai/gpt-oss-120b`, temperatura 0. **Embeddings:** `gemini-embedding-001` de la API de Gemini, con clave propia (3072 dimensiones). La primera versión usó el simulador del laboratorio. **Base vectorial:** pgvector.
-**Resultado de las pruebas:** 12 de 12 con el resultado esperado, ejecutadas el 13-12-2026 con embeddings reales sobre la versión final, con los subworkflows SF-01, SF-02 y SF-03 conectados. Las 12 respuestas completas y el resumen están en `2_agente-herramienta/evidencias/`.
+**Resultado de las pruebas:** 12 de 12 con el resultado esperado, ejecutadas el 13-12-2026 con embeddings reales sobre la versión final, con los subworkflows SF-01, SF-02 y SF-03 conectados. SF-02 y SF-03 se ejecutan en las 12 pruebas; SF-01 en 11, porque E1 (entrada ilegible) no llega a consultar el ERP. E2 y F1 se volvieron a ejecutar tras la segunda revisión, con el reintento real del ERP. Las 12 respuestas completas y el resumen están en `2_agente-herramienta/evidencias/`.
 
 ## Contenido de la entrega
 1. **Registro de iteraciones**: `1_registro-iteraciones/Grupo_Uno_registro-iteraciones.md`. La versión más reciente es la **V3**, que combina descomposición de tareas y few-shot con contexto RAG. V1 y V2 se ejecutaron de nuevo el 13-12-2026 con los mismos correos de prueba, y su efecto quedó comprobado con evidencia en `1_registro-iteraciones/evidencias/`. El efecto de los embeddings reales sobre la búsqueda también quedó comprobado (ver `3_base-conocimiento`).
@@ -14,7 +14,7 @@ Clasifica los correos de reclamo que los proveedores envían a Adquisiciones de 
 
 5. **Diseño refinado** (`5_diseno/`): justificación del TO-BE con su diagrama BPMN (`Grupo_Uno_TO-BE_justificacion.pdf`, editable en `Grupo_Uno_TO-BE_corregido.drawio`) y arquitectura lógica corregida del workflow construido, con sus servicios y su autenticación (`Grupo_Uno_Arquitectura_logica_corregida.pdf`).
 6. **Subworkflows** (`6_subworkflows/`): los tres módulos reutilizables definidos en la arquitectura del Avance 1, construidos con su contrato de entrada y salida y llamados desde el agente con *Execute Workflow*:
-   - `Grupo_Uno_SF01_ErroresHTTP.json` · **SF-01, manejo de errores HTTP.** Recibe `reclamo_id, servicio, codigo_http, intento, mensaje_error` y devuelve `accion, estado_resultante, motivo_registrado`. Solo 429/5xx/timeout se reintentan (máx. 3); 401/403 alertan a TI; 404 pide antecedentes; 400 va a revisión manual.
+   - `Grupo_Uno_SF01_ErroresHTTP.json` · **SF-01, manejo de errores HTTP.** Recibe `reclamo_id, servicio, codigo_http, intento, mensaje_error` y devuelve `accion, estado_resultante, motivo_registrado`. Solo 429/5xx/timeout se reintentan, hasta 3 intentos reales: si la consulta del agente falla por una de esas causas, el nodo `7S. Reintento directo al ERP` repite la consulta 2 veces más, con 2 segundos de espera, y SF-01 recibe el número real de intentos (`erp_intentos`); 401/403 alertan a TI; 404 pide antecedentes; 400 va a revisión manual.
    - `Grupo_Uno_SF02_Notificaciones.json` · **SF-02, notificaciones y escalamiento.** Recibe `destinatario, tipo_alerta, asunto, cuerpo, thread_id` y devuelve `enviado, message_id, timestamp`. En este avance arma y valida el mensaje en **modo simulado** (no lo envía).
    - `Grupo_Uno_SF03_Persistencia.json` · **SF-03, persistencia y trazabilidad.** Guarda el caso en la tabla `reclamos` de PostgreSQL con un UPSERT idempotente por id del correo (`Grupo_Uno_tabla_reclamos.sql`) y devuelve `reclamo_id, operacion, timestamp`. Un caso cerrado por una persona no se sobrescribe.
 
@@ -22,8 +22,13 @@ Clasifica los correos de reclamo que los proveedores envían a Adquisiciones de 
 - Si el modelo devuelve un JSON inválido, el caso ya no se confunde con «faltan datos»: pasa a la derivación humana con el motivo «Salida del modelo no válida».
 - Un adjunto ilegible detiene la entrada antes de la IA aunque el correo tenga texto.
 - El umbral de distancia solo puede cambiarse desde la petición con `MODO_PRUEBAS = true` (nodo `0. Parámetros`); en producción va en `false`.
-- Se comprueba que el código de proveedor que devuelve el ERP sea el mismo del correo; si no coincide, el caso va a revisión humana por identificación dudosa.
+- Se comprueba que el código de proveedor que devuelve el ERP sea el mismo del correo; si no coincide, o si el ERP responde sin código, el caso va a revisión humana por identificación dudosa.
 - El script de pruebas espera 25 segundos entre correos (límite de tokens de Groq).
+
+### Segunda revisión (13-12-2026)
+- **Reintentos reales del ERP.** Antes, SF-01 recibía `intento = 3` fijo y el motivo decía «500 tras 3 intentos» sin que la consulta se repitiera. Ahora, ante una falla transitoria (`7R. IF ¿Falla transitoria del ERP?`), el nodo `7S. Reintento directo al ERP` reintenta 2 veces con 2 segundos de espera y `7T. Resultado del reintento` entrega a SF-01 el número real de intentos. En las ejecuciones 380 y 396 (E2) el nodo 7S tardó 2.122 y 2.164 ms, lo que corresponde a sus dos intentos con la espera entre ellos; si el ERP responde en el reintento, el caso sigue su curso normal.
+- **Validación estricta del proveedor.** Si el ERP responde, debe devolver el mismo código del correo; una respuesta sin código ya no se da por buena.
+- **Precisión sobre las pruebas.** SF-01 se ejecuta en 11 de las 12 pruebas: E1 no consulta el ERP.
 
 ## Workflow integrado
 `Grupo_Uno_AgenteAvance2.json` conecta en un solo flujo, de punta a punta:
@@ -32,7 +37,7 @@ Clasifica los correos de reclamo que los proveedores envían a Adquisiciones de 
 3. Embedding del correo.
 4. Búsqueda de similitud en `kb_reclamos_calbuco`.
 5. AI Agent (Groq, memoria por hilo y herramienta `consultar_proveedor_erp`).
-6. Validación de la salida.
+6. Validación de la salida y, si el ERP tuvo una falla transitoria, reintento directo (2 intentos más, con espera).
 7. **SF-01**: clasificación de la respuesta del ERP (su acción es una condición más de la derivación).
 8. IF de pertinencia, datos mínimos y derivación a persona.
 9. **SF-03**: registro del caso en `reclamos`.

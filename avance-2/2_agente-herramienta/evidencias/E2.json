@@ -23,6 +23,11 @@
   "datos_comprobados": "ERP: error al consultar el proveedor P-500.",
   "evidencia": {
     "herramienta_llamadas": 1,
+    "erp_intentos": 3,
+    "erp_reintento": {
+      "resultado": "fallido",
+      "codigo_http": 500
+    },
     "herramienta": [
       {
         "herramienta": "consultar_proveedor_erp",
@@ -30,6 +35,13 @@
           "codigo": "P-500"
         },
         "observacion": "HTTP 500 There was an error: \"Request failed with status code 500\"\nResponse body: {\n  \"error\": \"Falla interna simulada\"\n}"
+      },
+      {
+        "herramienta": "7S. Reintento directo al ERP",
+        "entrada": {
+          "codigo": "P-500"
+        },
+        "observacion": "HTTP 500 después de 2 reintentos: 500 - \"{\\\"error\\\": \\\"Falla interna simulada\\\"}\""
       }
     ],
     "erp_ok": false,
@@ -56,7 +68,7 @@
     "umbral_distancia": 0.38
   },
   "respuesta_proveedor": "Su solicitud fue registrada y derivada al área responsable para su revisión. Esta confirmación no implica que el reclamo haya sido aprobado o resuelto.",
-  "procesado_en": "2026-12-13T19:29:15.960Z",
+  "procesado_en": "2026-12-13T20:08:40.635Z",
   "subworkflows": {
     "sf01_errores_http": {
       "codigo_http": 500,
@@ -68,14 +80,14 @@
     "sf03_persistencia": {
       "reclamo_id": "MSG-E2",
       "operacion": "actualizado",
-      "timestamp": "2026-12-13T19:29:16.117Z"
+      "timestamp": "2026-12-13T20:08:40.682Z"
     },
     "sf02_notificacion": {
       "enviado": false,
       "modo": "simulado",
       "motivo_no_envio": "Avance 2: el envío real por Gmail se activa en la siguiente etapa",
-      "message_id": "SIM-1797190156159",
-      "timestamp": "2026-12-13T19:29:16.159Z",
+      "message_id": "SIM-1797192520749",
+      "timestamp": "2026-12-13T20:08:40.749Z",
       "tipo_alerta": "alerta_ti",
       "thread_id": "THR-E2",
       "vista_previa": {

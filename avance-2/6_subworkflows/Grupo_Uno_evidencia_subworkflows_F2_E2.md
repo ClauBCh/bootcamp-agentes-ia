@@ -22,7 +22,7 @@ Ejecuciones reales del workflow `Grupo_Uno_AgenteAvance2` en n8n local, 13-12-20
 
 ## E2 · ERP con falla interna (ejecución 329)
 
-**Nodos ejecutados:** los mismos 23 nodos que F2.
+**Nodos ejecutados:** los mismos 23 nodos que F2. Desde la segunda revisión, entre 7 y 7B se agregan **7R → 7S. Reintento directo al ERP → 7T** (ejecuciones 380 y 396): la consulta se repite 2 veces con 2 segundos de espera antes de pasar a SF-01, que recibe `intento = 3` como dato real.
 
 **Resultado:** el ERP respondió `HTTP 500 · Falla interna simulada` para P-500. SF-01 lo clasificó como **falla transitoria** que agotó sus intentos y decidió **escalar a TI**; esa decisión activó la derivación a una persona (condición nueva del nodo 10). SF-03 guardó el caso y SF-02 preparó la alerta para TI.
 

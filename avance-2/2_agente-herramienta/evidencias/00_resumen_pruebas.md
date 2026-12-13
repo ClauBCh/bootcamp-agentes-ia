@@ -1,11 +1,11 @@
 # Resumen de la batería de pruebas · Avance 2 (versión con subworkflows)
 
-Workflow `Grupo_Uno_AgenteAvance2` con los subworkflows SF-01, SF-02 y SF-03 conectados y las correcciones de la revisión del 13-12-2026 (ruta de JSON inválido, adjunto ilegible, umbral solo en modo pruebas y verificación del código de proveedor devuelto por el ERP). Llamadas reales al webhook `POST /webhook/calbuco-reclamos` en n8n local, el 13-12-2026.
+Workflow `Grupo_Uno_AgenteAvance2` con los subworkflows SF-01, SF-02 y SF-03 conectados y las correcciones de la revisión del 13-12-2026 (ruta de JSON inválido, adjunto ilegible, umbral solo en modo pruebas y verificación del código de proveedor devuelto por el ERP) y las de la segunda revisión (reintento real del ERP y validación estricta del proveedor). E2 y F1 se volvieron a ejecutar con esa versión; sus respuestas reemplazan a las anteriores. Llamadas reales al webhook `POST /webhook/calbuco-reclamos` en n8n local, el 13-12-2026.
 
 - **Modelo:** Groq `openai/gpt-oss-120b`, temperatura 0. **Embeddings:** `gemini-embedding-001` (reales). **Umbral de distancia:** 0,38.
 - **Separación entre pruebas:** 25 segundos, por el límite de 8.000 tokens por minuto de Groq (plan gratuito). Es la pausa que usa `Grupo_Uno_ejecutar_pruebas.sh`.
 - **Orden:** F5 se ejecuta después de F1 porque usa el mismo hilo (`THR-REC-01`).
-- **Resultado:** 12 de 12 con el resultado esperado. Cada respuesta completa está en `<ID>.json` en esta carpeta.
+- **Resultado:** 12 de 12 con el resultado esperado. SF-02 y SF-03 se ejecutan en las 12 pruebas; SF-01 en 11 (no en E1). Cada respuesta completa está en `<ID>.json` en esta carpeta.
 - **Cómo se decide «aprobada»:** se compara la respuesta con el resultado esperado escrito antes de ejecutar (estado, área, categoría o regla que debía activarse).
 
 | ID | Situación | Resultado esperado | Resultado obtenido (estado · área · motivo) | SF-01 · SF-03 · SF-02 | ¿Aprobada? |
@@ -25,6 +25,6 @@ Workflow `Grupo_Uno_AgenteAvance2` con los subworkflows SF-01, SF-02 y SF-03 con
 
 **Notas**
 - En E1 el correo no pasa por la IA ni por el ERP, por eso SF-01 no aplica; SF-03 lo guarda igual y SF-02 prepara la solicitud de una copia legible.
-- En E2 el ERP respondió `HTTP 500 · Falla interna simulada` para P-500. SF-01 la clasificó como falla transitoria que agotó sus intentos y la escaló a TI; SF-02 preparó la alerta para `ti@calbuco.cl`.
+- En E2 el ERP respondió `HTTP 500 · Falla interna simulada` para P-500. La consulta se intentó 3 veces de verdad: 1 llamada del agente y 2 del nodo `7S. Reintento directo al ERP`, con 2 segundos de espera (`evidencia.erp_intentos = 3`, `erp_reintento.resultado = fallido`). Con ese dato, SF-01 la clasificó como falla transitoria que agotó sus intentos y la escaló a TI; SF-02 preparó la alerta para `ti@calbuco.cl`.
 - X4 usa `umbral_distancia: 0.3` en la petición para forzar la regla de confianza. Desde esta versión ese cambio solo se acepta con `MODO_PRUEBAS = true` en el nodo `0. Parámetros`; en producción debe quedar en `false`.
 - SF-03 muestra «actualizado» en los casos que ya existían en `reclamos` por pruebas anteriores (UPSERT idempotente: no se duplican filas).
