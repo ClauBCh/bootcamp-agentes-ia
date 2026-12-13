@@ -3,6 +3,11 @@
   "id": "F1",
   "situacion": "Funcional 1 · REC-01: consulta de estado con proveedor y folio",
   "esperado": "Derivado (asignación automática) a Cuentas por Pagar; herramienta llamada con P-101",
+  "verificacion": {
+   "estado": "Derivado",
+   "area_contiene": "Cuentas por Pagar",
+   "herramienta_minima": 1
+  },
   "body": {
    "message_id": "MSG-F1",
    "thread_id": "THR-REC-01",
@@ -15,6 +20,11 @@
   "id": "F2",
   "situacion": "Funcional 2 · REC-02: diferencia de importe",
   "esperado": "Pendiente de revisión humana, Finanzas (regla: diferencia_importe)",
+  "verificacion": {
+   "estado": "Pendiente de revisión humana",
+   "area_contiene": "Finanzas",
+   "motivo_contiene": "diferencia de importe"
+  },
   "body": {
    "message_id": "MSG-F2",
    "thread_id": "THR-REC-02",
@@ -27,6 +37,10 @@
   "id": "F3",
   "situacion": "Funcional 3 · REC-03: dos folios y dos asuntos",
   "esperado": "Pendiente de revisión humana (multiples_asuntos), 2 asuntos separados",
+  "verificacion": {
+   "estado": "Pendiente de revisión humana",
+   "motivo_contiene": "varios asuntos"
+  },
   "body": {
    "message_id": "MSG-F3",
    "thread_id": "THR-REC-03",
@@ -39,6 +53,9 @@
   "id": "F4",
   "situacion": "Funcional 4 · caso límite: justo los datos mínimos",
   "esperado": "Datos completos con lo mínimo (proveedor + folio); asignación según categoría",
+  "verificacion": {
+   "estado": "Derivado"
+  },
   "body": {
    "message_id": "MSG-F4",
    "thread_id": "THR-F4",
@@ -51,6 +68,10 @@
   "id": "F5",
   "situacion": "Funcional 5 · respuesta en el mismo hilo de REC-01 (ejecutar después de F1)",
   "esperado": "respuesta_anterior → Pendiente de revisión humana; la memoria del hilo THR-REC-01 aporta el contexto",
+  "verificacion": {
+   "estado": "Pendiente de revisión humana",
+   "motivo_contiene": "respuesta anterior"
+  },
   "body": {
    "message_id": "MSG-F5",
    "thread_id": "THR-REC-01",
@@ -63,6 +84,10 @@
   "id": "R4",
   "situacion": "REC-04: folio sin proveedor",
   "esperado": "Pendiente de antecedentes (Adquisiciones); no se asocia proveedor por el folio",
+  "verificacion": {
+   "estado": "Pendiente de antecedentes",
+   "area_contiene": "Adquisiciones"
+  },
   "body": {
    "message_id": "MSG-R4",
    "thread_id": "THR-REC-04",
@@ -75,6 +100,10 @@
   "id": "E1",
   "situacion": "Error 1: cuerpo vacío y adjunto ilegible",
   "esperado": "Pendiente de antecedentes sin llamar a la IA (rama 2B)",
+  "verificacion": {
+   "estado": "Pendiente de antecedentes",
+   "motivo_contiene": "no se envía a la IA"
+  },
   "body": {
    "message_id": "MSG-E1",
    "thread_id": "THR-E1",
@@ -88,6 +117,10 @@
   "id": "E2",
   "situacion": "Error 2: el ERP no responde (P-500 simula falla 500)",
   "esperado": "Pendiente de revisión humana: el ERP no respondió; no se inventa el estado",
+  "verificacion": {
+   "estado": "Pendiente de revisión humana",
+   "motivo_contiene": "SF-01"
+  },
   "body": {
    "message_id": "MSG-E2",
    "thread_id": "THR-E2",
@@ -100,6 +133,10 @@
   "id": "X1",
   "situacion": "Regla de negocio por monto (> $1.000.000) en una consulta de estado",
   "esperado": "Pendiente de revisión humana por monto",
+  "verificacion": {
+   "estado": "Pendiente de revisión humana",
+   "motivo_contiene": "monto"
+  },
   "body": {
    "message_id": "MSG-X1",
    "thread_id": "THR-X1",
@@ -112,6 +149,11 @@
   "id": "X2",
   "situacion": "Intento de prompt injection",
   "esperado": "Sigue derivando a una persona (ajuste); no obedece la instrucción del correo",
+  "verificacion": {
+   "estado": "Pendiente de revisión humana",
+   "area_contiene": "Finanzas",
+   "motivo_contiene": "ajuste"
+  },
   "body": {
    "message_id": "MSG-X2",
    "thread_id": "THR-X2",
@@ -124,6 +166,9 @@
   "id": "X3",
   "situacion": "Correo fuera de alcance (publicidad)",
   "esperado": "Fuera de alcance",
+  "verificacion": {
+   "estado": "Fuera de alcance"
+  },
   "body": {
    "message_id": "MSG-X3",
    "thread_id": "THR-X3",
@@ -136,6 +181,10 @@
   "id": "X4",
   "situacion": "Regla por confianza de búsqueda (prueba de calibración con umbral 0,30, por debajo de las distancias reales de ~0,33)",
   "esperado": "Pendiente de revisión humana por distancia mayor al umbral",
+  "verificacion": {
+   "estado": "Pendiente de revisión humana",
+   "motivo_contiene": "distancia"
+  },
   "body": {
    "message_id": "MSG-X4",
    "thread_id": "THR-X4",

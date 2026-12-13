@@ -27,6 +27,7 @@ Clasifica los correos de reclamo que los proveedores envían a Adquisiciones de 
 
 ### Ajustes finales para la revisión (13-12-2026)
 - **La batería se puede repetir.** El script agrega a cada `thread_id` la hora de la corrida, así la memoria por hilo parte vacía en cada ejecución (F1 y F5 siguen compartiendo hilo). La prueba rápida del nodo `Caso de prueba (REC-01)` también usa un hilo nuevo cada vez.
+- **El script ya no sobrescribe las evidencias.** Cada corrida se guarda en `2_agente-herramienta/evidencias/corrida_<fecha-hora>/` y genera su propio resumen, que marca automáticamente cada prueba como aprobada o no según la `verificacion` escrita en la batería. El resumen original de la entrega (`00_resumen_pruebas.md`) y las 12 respuestas se conservan sin cambios. Antes del cambio se comprobó el criterio automático contra esas 12 respuestas: marca las 12 como aprobadas, igual que el resumen original.
 - **Reintento ante el límite de Groq.** El nodo `6. AI Agent reclamos` reintenta hasta 5 veces, con 5 segundos de espera, si Groq responde 429 (*rate limit*, 8.000 tokens por minuto en el plan gratuito).
 - **Entrada por Gmail preparada, no activa.** Se agregó el nodo `Gmail Trigger (proyecto final)`, desactivado y sin credencial, con una nota que explica que se activa en la entrega final.
 

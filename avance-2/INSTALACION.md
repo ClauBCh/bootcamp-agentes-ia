@@ -65,7 +65,7 @@ docker compose -f compose.yaml -f "$PGV" exec -T pgvector psql -U lab -d lab_rag
 cd "Avance 2/Grupo_Uno_Avance2"
 bash 2_agente-herramienta/Grupo_Uno_ejecutar_pruebas.sh
 ```
-Cada respuesta queda en `2_agente-herramienta/evidencias/<ID>.json`, y el resumen en `00_resumen_pruebas.md`. **F5** debe correr después de **F1**, porque usa el mismo hilo; el script ya las ejecuta en ese orden.
+Cada corrida queda en una carpeta nueva, `2_agente-herramienta/evidencias/corrida_<fecha-hora>/`, con las 12 respuestas (`<ID>.json`) y su resumen `00_resumen_corrida.md`. El resumen marca cada prueba como aprobada o no comparando la respuesta con la `verificacion` escrita en `Grupo_Uno_bateria_pruebas.json` (estado, área y regla que debía activarse), y al final indica cuántas de las 12 se aprobaron. **Las evidencias originales de la entrega** (`evidencias/<ID>.json` y `evidencias/00_resumen_pruebas.md`) no se modifican. **F5** debe correr después de **F1**, porque usa el mismo hilo; el script ya las ejecuta en ese orden.
 
 **La batería se puede correr las veces que sea necesario.** El agente tiene una memoria por hilo (`Memoria por hilo`, clave `thread_id`, ventana de 5) que vive en n8n. Para que la memoria de una corrida no se sume a la siguiente, el script agrega a cada `thread_id` un sufijo con la hora de la corrida (por ejemplo `THR-REC-01-183015`). Así cada corrida parte con la memoria vacía, y F1 y F5 siguen compartiendo el mismo hilo. La prueba rápida del nodo `Caso de prueba (REC-01)` hace lo mismo.
 
