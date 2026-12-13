@@ -1,0 +1,66 @@
+{
+ "prueba": "X4 · calibración del umbral de distancia (0,30)",
+ "ejecutado": "2026-12-13T14:03:50Z",
+ "http": 200,
+ "embeddings": "gemini-embedding-001 (API de Gemini, clave propia)",
+ "respuesta": {
+  "thread_id": "THR-X4-r",
+  "message_id": "MSG-X4",
+  "estado": "Pendiente de revisión humana",
+  "decision": "DERIVAR_A_PERSONA",
+  "area_responsable": "Cuentas por Pagar",
+  "motivo_derivacion": "Confianza de búsqueda: distancia 0.3344 supera umbral 0.3",
+  "categoria": "consulta_estado",
+  "proveedor": "P-101",
+  "folios": [
+   "F-910"
+  ],
+  "monto_reclamado": null,
+  "asuntos": [
+   {
+    "folio": "F-910",
+    "solicitud": "estado de la factura",
+    "area": "Cuentas por Pagar"
+   }
+  ],
+  "resumen": "Consulta de estado de la factura F-910 de P-101.",
+  "hechos_declarados": "El proveedor indica ser P-101 y pregunta por el estado de la factura F-910 asociada a la OC-9102.",
+  "datos_comprobados": "ERP: proveedor P-101 existe y está vigente. No se verificó el estado de la factura F-910.",
+  "evidencia": {
+   "herramienta_llamadas": 1,
+   "herramienta": [
+    {
+     "herramienta": "consultar_proveedor_erp",
+     "entrada": {
+      "codigo": "P-101"
+     },
+     "observacion": "{\n  \"codigo\": \"P-101\",\n  \"nombre\": \"Ferretería Andes\",\n  \"estado\": \"vigente\"\n}"
+    }
+   ],
+   "erp_ok": true,
+   "proveedor_estado_erp": "vigente",
+   "proveedor_nombre_erp": "Ferretería Andes",
+   "kb_recuperados": [
+    {
+     "codigo": "KB-01",
+     "titulo": "Categorias de reclamo de proveedores",
+     "distancia": 0.3344
+    },
+    {
+     "codigo": "KB-03",
+     "titulo": "Asignacion de area responsable",
+     "distancia": 0.338
+    },
+    {
+     "codigo": "KB-06",
+     "titulo": "Situaciones especiales",
+     "distancia": 0.3471
+    }
+   ],
+   "distancia_min": 0.3344,
+   "umbral_distancia": 0.3
+  },
+  "respuesta_proveedor": "Su solicitud fue registrada y derivada al área responsable para su revisión. Esta confirmación no implica que el reclamo haya sido aprobado o resuelto.",
+  "procesado_en": "2026-12-13T14:03:54.289Z"
+ }
+}

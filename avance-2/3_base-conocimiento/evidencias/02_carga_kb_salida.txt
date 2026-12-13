@@ -1,0 +1,10 @@
+Salida real del nodo "Verificar carga" (n8n, 13-12-2026 03:58 UTC) - 8 items
+codigo | titulo | dimensiones | creado_en
+KB-01 | Categorias de reclamo de proveedores | 3072 | 2026-12-13T03:58:14.401Z
+KB-02 | Reglas de clasificacion | 3072 | 2026-12-13T03:58:14.401Z
+KB-03 | Asignacion de area responsable | 3072 | 2026-12-13T03:58:14.401Z
+KB-04 | Responsabilidad del agente automatizado | 3072 | 2026-12-13T03:58:14.401Z
+KB-05 | Datos minimos y derivacion registrada | 3072 | 2026-12-13T03:58:14.401Z
+KB-06 | Situaciones especiales | 3072 | 2026-12-13T03:58:14.401Z
+KB-07 | Lo que el agente puede comunicar | 3072 | 2026-12-13T03:58:14.401Z
+KB-08 | Decisiones humanas y prohibiciones | 3072 | 2026-12-13T03:58:14.401Z

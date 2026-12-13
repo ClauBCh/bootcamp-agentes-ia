@@ -1,0 +1,175 @@
+{
+  "exportado_de": "Claudia_Barahona_AgenteAvance2.json",
+  "nodo_completo": {
+    "parameters": {
+      "conditions": {
+        "options": {
+          "caseSensitive": true,
+          "leftValue": "",
+          "typeValidation": "loose",
+          "version": 2
+        },
+        "conditions": [
+          {
+            "id": "290e40bc-1f39-47ed-91e5-1404d013fef6",
+            "leftValue": "={{ $json.monto_reclamado ?? 0 }}",
+            "rightValue": "={{ $json.UMBRAL_MONTO }}",
+            "operator": {
+              "type": "number",
+              "operation": "gt"
+            }
+          },
+          {
+            "id": "bb35c8f4-50d5-4a43-b296-4cd278db2d3d",
+            "leftValue": "={{ $json.categoria }}",
+            "rightValue": "diferencia_importe",
+            "operator": {
+              "type": "string",
+              "operation": "equals"
+            }
+          },
+          {
+            "id": "5ccaeba0-10b5-4f9a-a0fa-e7e56c91e09d",
+            "leftValue": "={{ $json.categoria }}",
+            "rightValue": "ajuste_compensacion",
+            "operator": {
+              "type": "string",
+              "operation": "equals"
+            }
+          },
+          {
+            "id": "346026f3-4127-4d03-8d7f-8c05b5801f03",
+            "leftValue": "={{ $json.categoria }}",
+            "rightValue": "multiples_asuntos",
+            "operator": {
+              "type": "string",
+              "operation": "equals"
+            }
+          },
+          {
+            "id": "43d0b949-b363-49f1-9dc3-728f193dc2e5",
+            "leftValue": "={{ $json.categoria }}",
+            "rightValue": "respuesta_anterior",
+            "operator": {
+              "type": "string",
+              "operation": "equals"
+            }
+          },
+          {
+            "id": "7dc8bcd8-b60d-4db1-8117-841c9a2ecf77",
+            "leftValue": "={{ $json.distancia_min ?? 99 }}",
+            "rightValue": "={{ $json.UMBRAL_DISTANCIA }}",
+            "operator": {
+              "type": "number",
+              "operation": "gt"
+            }
+          },
+          {
+            "id": "6451bfd6-78df-4735-be70-ec9585762d38",
+            "leftValue": "={{ $json.proveedor_estado_erp }}",
+            "rightValue": "suspendido",
+            "operator": {
+              "type": "string",
+              "operation": "equals"
+            }
+          },
+          {
+            "id": "38217957-6026-414b-a53a-371f1f653c38",
+            "leftValue": "={{ $json.proveedor_estado_erp }}",
+            "rightValue": "no_encontrado",
+            "operator": {
+              "type": "string",
+              "operation": "equals"
+            }
+          },
+          {
+            "id": "1030dbc0-7efb-4960-bb54-a63a515b3739",
+            "leftValue": "={{ $json.erp_ok }}",
+            "rightValue": false,
+            "operator": {
+              "type": "boolean",
+              "operation": "false",
+              "singleValue": true
+            }
+          },
+          {
+            "id": "ff93eef5-b667-4e3f-9f10-4a193939562b",
+            "leftValue": "={{ $json.parse_ok }}",
+            "rightValue": false,
+            "operator": {
+              "type": "boolean",
+              "operation": "false",
+              "singleValue": true
+            }
+          }
+        ],
+        "combinator": "or"
+      },
+      "options": {}
+    },
+    "id": "a781e61c-11f1-4e76-932a-65e5147a6a8a",
+    "name": "10. IF Derivar a persona",
+    "type": "n8n-nodes-base.if",
+    "typeVersion": 2.2,
+    "position": [
+      2540,
+      -240
+    ]
+  },
+  "resumen": {
+    "nodo": "10. IF Derivar a persona",
+    "combinador": "or",
+    "condiciones": [
+      {
+        "izquierda": "={{ $json.monto_reclamado ?? 0 }}",
+        "operador": "gt",
+        "derecha": "={{ $json.UMBRAL_MONTO }}"
+      },
+      {
+        "izquierda": "={{ $json.categoria }}",
+        "operador": "equals",
+        "derecha": "diferencia_importe"
+      },
+      {
+        "izquierda": "={{ $json.categoria }}",
+        "operador": "equals",
+        "derecha": "ajuste_compensacion"
+      },
+      {
+        "izquierda": "={{ $json.categoria }}",
+        "operador": "equals",
+        "derecha": "multiples_asuntos"
+      },
+      {
+        "izquierda": "={{ $json.categoria }}",
+        "operador": "equals",
+        "derecha": "respuesta_anterior"
+      },
+      {
+        "izquierda": "={{ $json.distancia_min ?? 99 }}",
+        "operador": "gt",
+        "derecha": "={{ $json.UMBRAL_DISTANCIA }}"
+      },
+      {
+        "izquierda": "={{ $json.proveedor_estado_erp }}",
+        "operador": "equals",
+        "derecha": "suspendido"
+      },
+      {
+        "izquierda": "={{ $json.proveedor_estado_erp }}",
+        "operador": "equals",
+        "derecha": "no_encontrado"
+      },
+      {
+        "izquierda": "={{ $json.erp_ok }}",
+        "operador": "false",
+        "derecha": false
+      },
+      {
+        "izquierda": "={{ $json.parse_ok }}",
+        "operador": "false",
+        "derecha": false
+      }
+    ]
+  }
+}

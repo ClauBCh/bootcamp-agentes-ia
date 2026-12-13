@@ -1,0 +1,66 @@
+{
+ "prueba": "E2 · ERP no responde (P-500)",
+ "ejecutado": "2026-12-13T14:00:32Z",
+ "http": 200,
+ "embeddings": "gemini-embedding-001 (API de Gemini, clave propia)",
+ "respuesta": {
+  "thread_id": "THR-E2-r",
+  "message_id": "MSG-E2",
+  "estado": "Pendiente de revisión humana",
+  "decision": "DERIVAR_A_PERSONA",
+  "area_responsable": "Cuentas por Pagar",
+  "motivo_derivacion": "El ERP no respondió: no se inventa el estado (protocolo, falla del ERP)",
+  "categoria": "consulta_estado",
+  "proveedor": "P-500",
+  "folios": [
+   "F-920"
+  ],
+  "monto_reclamado": null,
+  "asuntos": [
+   {
+    "folio": "F-920",
+    "solicitud": "estado de la factura",
+    "area": "Cuentas por Pagar"
+   }
+  ],
+  "resumen": "Consulta de estado de la factura F-920 del proveedor P-500.",
+  "hechos_declarados": "El proveedor pregunta por el estado de la factura F-920.",
+  "datos_comprobados": "ERP: error al consultar proveedor P-500. No se pudo verificar el estado de la factura.",
+  "evidencia": {
+   "herramienta_llamadas": 1,
+   "herramienta": [
+    {
+     "herramienta": "consultar_proveedor_erp",
+     "entrada": {
+      "codigo": "P-500"
+     },
+     "observacion": "HTTP 500 There was an error: \"Request failed with status code 500\"\nResponse body: {\n  \"error\": \"Falla interna simulada\"\n}"
+    }
+   ],
+   "erp_ok": false,
+   "proveedor_estado_erp": "error",
+   "proveedor_nombre_erp": null,
+   "kb_recuperados": [
+    {
+     "codigo": "KB-01",
+     "titulo": "Categorias de reclamo de proveedores",
+     "distancia": 0.3406
+    },
+    {
+     "codigo": "KB-03",
+     "titulo": "Asignacion de area responsable",
+     "distancia": 0.353
+    },
+    {
+     "codigo": "KB-07",
+     "titulo": "Lo que el agente puede comunicar",
+     "distancia": 0.3737
+    }
+   ],
+   "distancia_min": 0.3406,
+   "umbral_distancia": 0.38
+  },
+  "respuesta_proveedor": "Su solicitud fue registrada y derivada al área responsable para su revisión. Esta confirmación no implica que el reclamo haya sido aprobado o resuelto.",
+  "procesado_en": "2026-12-13T14:00:36.370Z"
+ }
+}

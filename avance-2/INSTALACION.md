@@ -1,0 +1,69 @@
+# Puesta en marcha y pruebas · Avance 2
+
+Los comandos se ejecutan en la Terminal, desde la carpeta del laboratorio:
+```bash
+cd ~/Documents/"Curso IA bco Chile"/laboratorio-calbuco
+```
+
+## 1. Levantar el laboratorio con pgvector
+```bash
+PGV="Clase 22/11.9 - Conexión del agente a la base de conocimiento y derivación a humano/compose.pgvector.yaml"
+docker compose -f compose.yaml -f "$PGV" up -d
+docker compose -f compose.yaml -f "$PGV" ps        # postgres, n8n, api-lab y pgvector deben estar "Up"
+```
+
+## 2. Crear la tabla vectorial
+```bash
+docker compose -f compose.yaml -f "$PGV" exec -T pgvector psql -U lab -d lab_rag \
+  < "Avance 2/Claudia_Barahona_Avance2/3_base-conocimiento/Claudia_Barahona_kb_vectorial.sql"
+```
+Debe responder `CREATE EXTENSION`, `CREATE TABLE` y luego dos consultas vacías (todavía no hay datos).
+
+## 3. Crear las credenciales en n8n (http://localhost:5690 → Credentials → Create)
+| Nombre exacto | Tipo | Campos |
+|---|---|---|
+| `Postgres pgvector (lab_rag)` | Postgres | Host `pgvector` · Database `lab_rag` · User `lab` · Password `lab-pgvector-2026` (o el valor de `PGVECTOR_PASSWORD` en tu `.env`) · Port `5432` · SSL `disable` |
+| `Gemini real (AI Studio)` | Header Auth | Name `x-goog-api-key` · Value: tu clave propia de Google AI Studio (aistudio.google.com → API keys → Create API key) |
+| `Lab API Key (X-API-Key)` | Header Auth | Name `X-API-Key` · Value `lab-key-2026` |
+| `Groq account` | Groq | Ya la tienes creada |
+
+Las claves de Postgres y `X-API-Key` son del simulador del laboratorio. La de Gemini es personal: no se escribe en ningún archivo de la entrega. Todas quedan guardadas en n8n y no se exportan en el JSON.
+
+**Alternativa sin clave de Google:** se puede usar el simulador del laboratorio. Para eso, crea `Gemini Lab (x-goog-api-key)` con el valor `lab-gemini-2026` y apunta los dos nodos de embedding a `http://api-lab:8080/gemini-sim/v1beta/models/gemini-embedding-lab:embedContent`. Como el simulador no representa significado, en ese caso el umbral `UMBRAL_DISTANCIA` debe volver a 1,0.
+
+## 4. Cargar la base de conocimiento
+1. En n8n: **Import from File** → `3_base-conocimiento/Claudia_Barahona_CargaBaseConocimiento.json`.
+2. Abre los nodos `Generar embedding`, `Guardar en kb_reclamos_calbuco` y `Verificar carga`, y selecciona la credencial que corresponde en cada uno.
+3. Presiona **Execute workflow**. El nodo `Verificar carga` debe mostrar 8 filas (KB-01 a KB-08) con `dimensiones = 3072` y `modelo = gemini-embedding-001`.
+4. **Captura 1:** guarda la salida de `Verificar carga` como `3_base-conocimiento/evidencias/carga_kb.png`.
+
+## 5. Importar y publicar el agente
+1. **Import from File** → `Claudia_Barahona_AgenteAvance2.json`.
+2. Selecciona la credencial en estos nodos:
+   - `3. Embedding del correo` → Gemini real (AI Studio)
+   - `4. Buscar en base de conocimiento` → Postgres pgvector
+   - `Groq Chat Model` → Groq account
+   - `consultar_proveedor_erp` → Lab API Key
+3. Guarda y luego **Publish** (o activa el interruptor *Active*).
+4. Prueba rápida: presiona **Execute workflow**. Usa el caso REC-01 que trae el nodo `Caso de prueba`. Si `Prueba manual` no queda conectado al webhook de respuesta, es normal: el resultado se ve en `12. Armar respuesta`.
+
+## 6. Ejecutar la batería de 12 pruebas
+```bash
+cd "Avance 2/Claudia_Barahona_Avance2"
+bash 2_agente-herramienta/Claudia_Barahona_ejecutar_pruebas.sh
+```
+Cada respuesta queda en `2_agente-herramienta/evidencias/<ID>.json`, y el resumen en `00_resumen_pruebas.md`. **F5** debe correr después de **F1**, porque usa el mismo hilo; el script ya las ejecuta en ese orden.
+
+## 7. Capturas desde n8n → Executions
+| Captura | Ejecución | Qué mostrar | Guardar en |
+|---|---|---|---|
+| 2 | F1 | Nodo `consultar_proveedor_erp`: entrada `P-101` y salida del ERP | `2_agente-herramienta/evidencias/captura_F1_panel_herramienta.png` |
+| 3 | F1 | Nodo `4. Buscar en base de conocimiento`: 3 filas con distancia | `3_base-conocimiento/evidencias/consulta_similitud_F1.png` |
+| 4 | F1 | Nodo `6. AI Agent reclamos`: el prompt con las "Politicas recuperadas" | `3_base-conocimiento/evidencias/prompt_con_contexto_F1.png` |
+| 5 | F2 | Nodo `10. IF Derivar a persona`, rama *true* | `4_derivacion-humano/evidencias/IF_derivacion_F2.png` |
+| 6 | X4 | Nodo `10. IF Derivar a persona`, rama *true* por distancia | `4_derivacion-humano/evidencias/IF_umbral_X4.png` |
+
+## 8. Cierre
+- Las capturas del punto 7 son opcionales: la evidencia principal ya está en las respuestas JSON de `2_agente-herramienta/evidencias/`.
+- No incluyas en la entrega `client_secret_*.json` ni el archivo `.env`.
+- Sube la carpeta a `ClauBCh/bootcamp-agentes-ia`, dentro de `avance-2`.

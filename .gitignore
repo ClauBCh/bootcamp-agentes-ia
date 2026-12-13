@@ -1,3 +1,8 @@
 .DS_Store
 ~$*
 *.tmp
+.env
+.env.*
+!.env.example
+client_secret_*.json
+*.zip

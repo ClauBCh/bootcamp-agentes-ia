@@ -1,0 +1,17 @@
+Salida del nodo "Verificar carga" — workflow Claudia_Barahona_CargaBaseConocimiento
+Ejecución 271, n8n local, 13-12-2026 (creado_en 2026-12-13T05:39:35Z UTC)
+Modelo de embeddings: gemini-embedding-001 (API de Gemini, clave propia en la credencial de n8n)
+taskType: RETRIEVAL_DOCUMENT
+
+codigo | titulo                                   | dimensiones | modelo
+KB-01  | Categorias de reclamo de proveedores     | 3072        | gemini-embedding-001
+KB-02  | Reglas de clasificacion                  | 3072        | gemini-embedding-001
+KB-03  | Asignacion de area responsable           | 3072        | gemini-embedding-001
+KB-04  | Responsabilidad del agente automatizado  | 3072        | gemini-embedding-001
+KB-05  | Datos minimos y derivacion registrada    | 3072        | gemini-embedding-001
+KB-06  | Situaciones especiales                   | 3072        | gemini-embedding-001
+KB-07  | Lo que el agente puede comunicar         | 3072        | gemini-embedding-001
+KB-08  | Decisiones humanas y prohibiciones       | 3072        | gemini-embedding-001
+
+Primeros 4 valores del vector de KB-01: [-0.006442599, 0.008591386, 0.013237193, -0.045048956]
+Longitud del vector devuelto por la API: 3072

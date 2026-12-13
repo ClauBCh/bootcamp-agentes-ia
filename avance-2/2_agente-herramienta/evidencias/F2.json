@@ -1,0 +1,66 @@
+{
+ "prueba": "F2 · REC-02 diferencia de importe",
+ "ejecutado": "2026-12-13T13:55:33Z",
+ "http": 200,
+ "embeddings": "gemini-embedding-001 (API de Gemini, clave propia)",
+ "respuesta": {
+  "thread_id": "THR-REC-02-r",
+  "message_id": "MSG-F2",
+  "estado": "Pendiente de revisión humana",
+  "decision": "DERIVAR_A_PERSONA",
+  "area_responsable": "Finanzas",
+  "motivo_derivacion": "Regla de negocio: diferencia de importe (decide Finanzas)",
+  "categoria": "diferencia_importe",
+  "proveedor": "P-102",
+  "folios": [
+   "F-911"
+  ],
+  "monto_reclamado": 773500,
+  "asuntos": [
+   {
+    "folio": "F-911",
+    "solicitud": "diferencia de importe",
+    "area": "Finanzas"
+   }
+  ],
+  "resumen": "Diferencia de importe de la factura F-911 de P-102.",
+  "hechos_declarados": "El proveedor indica que el total de la factura F-911 es $773.500 y que no coincide con lo registrado por la empresa.",
+  "datos_comprobados": "ERP: proveedor P-102 existe y está vigente. No se verificó el importe de F-911.",
+  "evidencia": {
+   "herramienta_llamadas": 1,
+   "herramienta": [
+    {
+     "herramienta": "consultar_proveedor_erp",
+     "entrada": {
+      "codigo": "P-102"
+     },
+     "observacion": "{\n  \"codigo\": \"P-102\",\n  \"nombre\": \"Transportes del Sur\",\n  \"estado\": \"vigente\"\n}"
+    }
+   ],
+   "erp_ok": true,
+   "proveedor_estado_erp": "vigente",
+   "proveedor_nombre_erp": "Transportes del Sur",
+   "kb_recuperados": [
+    {
+     "codigo": "KB-01",
+     "titulo": "Categorias de reclamo de proveedores",
+     "distancia": 0.3378
+    },
+    {
+     "codigo": "KB-02",
+     "titulo": "Reglas de clasificacion",
+     "distancia": 0.3388
+    },
+    {
+     "codigo": "KB-03",
+     "titulo": "Asignacion de area responsable",
+     "distancia": 0.3517
+    }
+   ],
+   "distancia_min": 0.3378,
+   "umbral_distancia": 0.38
+  },
+  "respuesta_proveedor": "Su solicitud fue registrada y derivada al área responsable para su revisión. Esta confirmación no implica que el reclamo haya sido aprobado o resuelto.",
+  "procesado_en": "2026-12-13T13:55:40.086Z"
+ }
+}
