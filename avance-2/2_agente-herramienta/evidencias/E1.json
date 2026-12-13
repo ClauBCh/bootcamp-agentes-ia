@@ -1,0 +1,53 @@
+{
+  "thread_id": "THR-E1",
+  "message_id": "MSG-E1",
+  "estado": "Pendiente de antecedentes",
+  "decision": "SOLICITAR_COPIA_LEGIBLE",
+  "area_responsable": "Adquisiciones",
+  "motivo_derivacion": "Cuerpo vacío o adjunto ilegible: no se envía a la IA",
+  "categoria": "informacion_incompleta",
+  "proveedor": null,
+  "folios": [],
+  "monto_reclamado": null,
+  "asuntos": [],
+  "resumen": null,
+  "hechos_declarados": null,
+  "datos_comprobados": null,
+  "evidencia": {
+    "herramienta_llamadas": 0,
+    "herramienta": [],
+    "erp_ok": null,
+    "proveedor_estado_erp": null,
+    "proveedor_nombre_erp": null,
+    "kb_recuperados": [],
+    "distancia_min": null,
+    "umbral_distancia": 0.38
+  },
+  "respuesta_proveedor": "No pudimos leer el contenido de su mensaje. Agradeceremos reenviar una copia legible del antecedente.",
+  "procesado_en": "2026-12-13T19:28:47.006Z",
+  "subworkflows": {
+    "sf01_errores_http": {
+      "accion": "no_aplica",
+      "motivo_registrado": "el correo no llegó a la consulta del ERP"
+    },
+    "sf03_persistencia": {
+      "reclamo_id": "MSG-E1",
+      "operacion": "creado",
+      "timestamp": "2026-12-13T19:28:47.066Z"
+    },
+    "sf02_notificacion": {
+      "enviado": false,
+      "modo": "simulado",
+      "motivo_no_envio": "Avance 2: el envío real por Gmail se activa en la siguiente etapa",
+      "message_id": "SIM-1797190127124",
+      "timestamp": "2026-12-13T19:28:47.124Z",
+      "tipo_alerta": "solicitud_datos",
+      "thread_id": "THR-E1",
+      "vista_previa": {
+        "para": "proveedor@correo.cl",
+        "asunto": "Re: Su reclamo · caso MSG-E1",
+        "cuerpo": "No pudimos leer el contenido de su mensaje. Agradeceremos reenviar una copia legible del antecedente.\n\nAdquisiciones · Distribuidora Calbuco"
+      }
+    }
+  }
+}

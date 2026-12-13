@@ -1,10 +1,5 @@
 {
- "prueba": "F2 · REC-02 diferencia de importe",
- "ejecutado": "2026-12-13T13:55:33Z",
- "http": 200,
- "embeddings": "gemini-embedding-001 (API de Gemini, clave propia)",
- "respuesta": {
-  "thread_id": "THR-REC-02-r",
+  "thread_id": "THR-REC-02",
   "message_id": "MSG-F2",
   "estado": "Pendiente de revisión humana",
   "decision": "DERIVAR_A_PERSONA",
@@ -13,54 +8,81 @@
   "categoria": "diferencia_importe",
   "proveedor": "P-102",
   "folios": [
-   "F-911"
+    "F-911"
   ],
   "monto_reclamado": 773500,
   "asuntos": [
-   {
-    "folio": "F-911",
-    "solicitud": "diferencia de importe",
-    "area": "Finanzas"
-   }
+    {
+      "folio": "F-911",
+      "solicitud": "diferencia de importe",
+      "area": "Finanzas"
+    }
   ],
-  "resumen": "Diferencia de importe de la factura F-911 de P-102.",
-  "hechos_declarados": "El proveedor indica que el total de la factura F-911 es $773.500 y que no coincide con lo registrado por la empresa.",
-  "datos_comprobados": "ERP: proveedor P-102 existe y está vigente. No se verificó el importe de F-911.",
+  "resumen": "Diferencia de importe en factura F-911 de P-102.",
+  "hechos_declarados": "El proveedor indica que el total de la factura F-911 por $773.500 no coincide con lo registrado y solicita revisar el importe.",
+  "datos_comprobados": "ERP: proveedor P-102 existe y está vigente. No se verificó el importe de la factura.",
   "evidencia": {
-   "herramienta_llamadas": 1,
-   "herramienta": [
-    {
-     "herramienta": "consultar_proveedor_erp",
-     "entrada": {
-      "codigo": "P-102"
-     },
-     "observacion": "{\n  \"codigo\": \"P-102\",\n  \"nombre\": \"Transportes del Sur\",\n  \"estado\": \"vigente\"\n}"
-    }
-   ],
-   "erp_ok": true,
-   "proveedor_estado_erp": "vigente",
-   "proveedor_nombre_erp": "Transportes del Sur",
-   "kb_recuperados": [
-    {
-     "codigo": "KB-01",
-     "titulo": "Categorias de reclamo de proveedores",
-     "distancia": 0.3378
-    },
-    {
-     "codigo": "KB-02",
-     "titulo": "Reglas de clasificacion",
-     "distancia": 0.3388
-    },
-    {
-     "codigo": "KB-03",
-     "titulo": "Asignacion de area responsable",
-     "distancia": 0.3517
-    }
-   ],
-   "distancia_min": 0.3378,
-   "umbral_distancia": 0.38
+    "herramienta_llamadas": 1,
+    "herramienta": [
+      {
+        "herramienta": "consultar_proveedor_erp",
+        "entrada": {
+          "codigo": "P-102"
+        },
+        "observacion": "{\n  \"codigo\": \"P-102\",\n  \"nombre\": \"Transportes del Sur\",\n  \"estado\": \"vigente\"\n}"
+      }
+    ],
+    "erp_ok": true,
+    "proveedor_estado_erp": "vigente",
+    "proveedor_nombre_erp": "Transportes del Sur",
+    "kb_recuperados": [
+      {
+        "codigo": "KB-01",
+        "titulo": "Categorias de reclamo de proveedores",
+        "distancia": 0.3376
+      },
+      {
+        "codigo": "KB-02",
+        "titulo": "Reglas de clasificacion",
+        "distancia": 0.3392
+      },
+      {
+        "codigo": "KB-03",
+        "titulo": "Asignacion de area responsable",
+        "distancia": 0.3512
+      }
+    ],
+    "distancia_min": 0.3376,
+    "umbral_distancia": 0.38
   },
   "respuesta_proveedor": "Su solicitud fue registrada y derivada al área responsable para su revisión. Esta confirmación no implica que el reclamo haya sido aprobado o resuelto.",
-  "procesado_en": "2026-12-13T13:55:40.086Z"
- }
+  "procesado_en": "2026-12-13T19:25:52.551Z",
+  "subworkflows": {
+    "sf01_errores_http": {
+      "codigo_http": 200,
+      "accion": "continuar",
+      "estado_resultante": "ok",
+      "motivo_registrado": "ERP · maestro de proveedores: respuesta 200",
+      "categoria_falla": "sin falla"
+    },
+    "sf03_persistencia": {
+      "reclamo_id": "MSG-F2",
+      "operacion": "actualizado",
+      "timestamp": "2026-12-13T19:25:52.597Z"
+    },
+    "sf02_notificacion": {
+      "enviado": false,
+      "modo": "simulado",
+      "motivo_no_envio": "Avance 2: el envío real por Gmail se activa en la siguiente etapa",
+      "message_id": "SIM-1797189952650",
+      "timestamp": "2026-12-13T19:25:52.651Z",
+      "tipo_alerta": "derivacion_area",
+      "thread_id": "THR-REC-02",
+      "vista_previa": {
+        "para": "facturacion@p102.cl",
+        "asunto": "Re: Diferencia en F-911 · caso MSG-F2",
+        "cuerpo": "Su solicitud fue registrada y derivada al área responsable para su revisión. Esta confirmación no implica que el reclamo haya sido aprobado o resuelto.\n\nAdquisiciones · Distribuidora Calbuco"
+      }
+    }
+  }
 }

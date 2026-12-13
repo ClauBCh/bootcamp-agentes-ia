@@ -1,10 +1,5 @@
 {
- "prueba": "F1 · REC-01 consulta de estado",
- "ejecutado": "2026-12-13T13:54:40Z",
- "http": 200,
- "embeddings": "gemini-embedding-001 (API de Gemini, clave propia)",
- "respuesta": {
-  "thread_id": "THR-REC-01-r",
+  "thread_id": "THR-REC-01",
   "message_id": "MSG-F1",
   "estado": "Derivado",
   "decision": "ASIGNACION_AUTOMATICA",
@@ -13,54 +8,81 @@
   "categoria": "consulta_estado",
   "proveedor": "P-101",
   "folios": [
-   "F-910"
+    "F-910"
   ],
   "monto_reclamado": null,
   "asuntos": [
-   {
-    "folio": "F-910",
-    "solicitud": "estado de la factura",
-    "area": "Cuentas por Pagar"
-   }
+    {
+      "folio": "F-910",
+      "solicitud": "estado de la factura",
+      "area": "Cuentas por Pagar"
+    }
   ],
   "resumen": "Consulta de estado de la factura F-910 de P-101.",
-  "hechos_declarados": "El proveedor solicita saber en qué estado se encuentra la factura F-910.",
-  "datos_comprobados": "ERP: proveedor P-101 existe y está vigente. El estado de la factura F-910 no se comprobó.",
+  "hechos_declarados": "El proveedor pregunta por el estado de la factura F-910.",
+  "datos_comprobados": "ERP: proveedor P-101 existe y está vigente. El estado de F-910 no se comprobó.",
   "evidencia": {
-   "herramienta_llamadas": 1,
-   "herramienta": [
-    {
-     "herramienta": "consultar_proveedor_erp",
-     "entrada": {
-      "codigo": "P-101"
-     },
-     "observacion": "{\n  \"codigo\": \"P-101\",\n  \"nombre\": \"Ferretería Andes\",\n  \"estado\": \"vigente\"\n}"
-    }
-   ],
-   "erp_ok": true,
-   "proveedor_estado_erp": "vigente",
-   "proveedor_nombre_erp": "Ferretería Andes",
-   "kb_recuperados": [
-    {
-     "codigo": "KB-01",
-     "titulo": "Categorias de reclamo de proveedores",
-     "distancia": 0.3307
-    },
-    {
-     "codigo": "KB-03",
-     "titulo": "Asignacion de area responsable",
-     "distancia": 0.3455
-    },
-    {
-     "codigo": "KB-06",
-     "titulo": "Situaciones especiales",
-     "distancia": 0.3539
-    }
-   ],
-   "distancia_min": 0.3307,
-   "umbral_distancia": 0.38
+    "herramienta_llamadas": 1,
+    "herramienta": [
+      {
+        "herramienta": "consultar_proveedor_erp",
+        "entrada": {
+          "codigo": "P-101"
+        },
+        "observacion": "{\n  \"codigo\": \"P-101\",\n  \"nombre\": \"Ferretería Andes\",\n  \"estado\": \"vigente\"\n}"
+      }
+    ],
+    "erp_ok": true,
+    "proveedor_estado_erp": "vigente",
+    "proveedor_nombre_erp": "Ferretería Andes",
+    "kb_recuperados": [
+      {
+        "codigo": "KB-01",
+        "titulo": "Categorias de reclamo de proveedores",
+        "distancia": 0.3307
+      },
+      {
+        "codigo": "KB-03",
+        "titulo": "Asignacion de area responsable",
+        "distancia": 0.3455
+      },
+      {
+        "codigo": "KB-06",
+        "titulo": "Situaciones especiales",
+        "distancia": 0.3539
+      }
+    ],
+    "distancia_min": 0.3307,
+    "umbral_distancia": 0.38
   },
   "respuesta_proveedor": "Hemos recibido su comunicación y la registramos. El caso será revisado por el área correspondiente.",
-  "procesado_en": "2026-12-13T13:54:48.041Z"
- }
+  "procesado_en": "2026-12-13T19:25:22.536Z",
+  "subworkflows": {
+    "sf01_errores_http": {
+      "codigo_http": 200,
+      "accion": "continuar",
+      "estado_resultante": "ok",
+      "motivo_registrado": "ERP · maestro de proveedores: respuesta 200",
+      "categoria_falla": "sin falla"
+    },
+    "sf03_persistencia": {
+      "reclamo_id": "MSG-F1",
+      "operacion": "actualizado",
+      "timestamp": "2026-12-13T19:25:22.577Z"
+    },
+    "sf02_notificacion": {
+      "enviado": false,
+      "modo": "simulado",
+      "motivo_no_envio": "Avance 2: el envío real por Gmail se activa en la siguiente etapa",
+      "message_id": "SIM-1797189922644",
+      "timestamp": "2026-12-13T19:25:22.644Z",
+      "tipo_alerta": "derivacion_area",
+      "thread_id": "THR-REC-01",
+      "vista_previa": {
+        "para": "cobranzas@p101.cl",
+        "asunto": "Re: Estado factura F-910 · caso MSG-F1",
+        "cuerpo": "Hemos recibido su comunicación y la registramos. El caso será revisado por el área correspondiente.\n\nAdquisiciones · Distribuidora Calbuco"
+      }
+    }
+  }
 }

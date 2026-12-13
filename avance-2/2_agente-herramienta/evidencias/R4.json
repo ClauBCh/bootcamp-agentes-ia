@@ -1,0 +1,80 @@
+{
+  "thread_id": "THR-REC-04",
+  "message_id": "MSG-R4",
+  "estado": "Pendiente de antecedentes",
+  "decision": "SOLICITAR_ANTECEDENTES",
+  "area_responsable": "Adquisiciones",
+  "motivo_derivacion": "Falta proveedor identificable (no se asocia solo por folio)",
+  "categoria": "consulta_estado",
+  "proveedor": null,
+  "folios": [
+    "F-912"
+  ],
+  "monto_reclamado": 452200,
+  "asuntos": [
+    {
+      "folio": "F-912",
+      "solicitud": "estado de la factura",
+      "area": "Cuentas por Pagar"
+    }
+  ],
+  "resumen": "Solicitud de revisión de pago de la factura F-912.",
+  "hechos_declarados": "Se menciona la factura F-912 por $452.200 y se solicita revisar el pago.",
+  "datos_comprobados": "Nada comprobado: no se asocia un proveedor y no se consultó el ERP.",
+  "evidencia": {
+    "herramienta_llamadas": 0,
+    "herramienta": [],
+    "erp_ok": true,
+    "proveedor_estado_erp": "no_consultado",
+    "proveedor_nombre_erp": null,
+    "kb_recuperados": [
+      {
+        "codigo": "KB-03",
+        "titulo": "Asignacion de area responsable",
+        "distancia": 0.3564
+      },
+      {
+        "codigo": "KB-01",
+        "titulo": "Categorias de reclamo de proveedores",
+        "distancia": 0.3575
+      },
+      {
+        "codigo": "KB-06",
+        "titulo": "Situaciones especiales",
+        "distancia": 0.3732
+      }
+    ],
+    "distancia_min": 0.3564,
+    "umbral_distancia": 0.38
+  },
+  "respuesta_proveedor": "Para identificar correctamente el documento asociado a su consulta, agradeceremos indicar el proveedor (razón social o código) y el folio de la factura.",
+  "procesado_en": "2026-12-13T19:28:21.685Z",
+  "subworkflows": {
+    "sf01_errores_http": {
+      "codigo_http": 200,
+      "accion": "continuar",
+      "estado_resultante": "ok",
+      "motivo_registrado": "ERP · maestro de proveedores: respuesta 200",
+      "categoria_falla": "sin falla"
+    },
+    "sf03_persistencia": {
+      "reclamo_id": "MSG-R4",
+      "operacion": "creado",
+      "timestamp": "2026-12-13T19:28:21.750Z"
+    },
+    "sf02_notificacion": {
+      "enviado": false,
+      "modo": "simulado",
+      "motivo_no_envio": "Avance 2: el envío real por Gmail se activa en la siguiente etapa",
+      "message_id": "SIM-1797190101788",
+      "timestamp": "2026-12-13T19:28:21.788Z",
+      "tipo_alerta": "solicitud_datos",
+      "thread_id": "THR-REC-04",
+      "vista_previa": {
+        "para": "no-reply@correo.cl",
+        "asunto": "Re: Copia factura · caso MSG-R4",
+        "cuerpo": "Para identificar correctamente el documento asociado a su consulta, agradeceremos indicar el proveedor (razón social o código) y el folio de la factura.\n\nAdquisiciones · Distribuidora Calbuco"
+      }
+    }
+  }
+}

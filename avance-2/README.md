@@ -4,7 +4,7 @@
 Clasifica los correos de reclamo que los proveedores envían a Adquisiciones de Calbuco (Caso D). Verifica al proveedor en el ERP, consulta las políticas del caso en una base vectorial y propone el área responsable. Las decisiones financieras, de identificación dudosa o de varios asuntos se derivan a una persona.
 
 **Modelo:** Groq `openai/gpt-oss-120b`, temperatura 0. **Embeddings:** `gemini-embedding-001` de la API de Gemini, con clave propia (3072 dimensiones). La primera versión usó el simulador del laboratorio. **Base vectorial:** pgvector.
-**Resultado de las pruebas:** 12 de 12 con el resultado esperado, ejecutadas el 13-12-2026 con embeddings reales (`2_agente-herramienta/evidencias/00_resumen_pruebas.md`). Después se conectaron los subworkflows SF-01, SF-02 y SF-03, y su funcionamiento quedó comprobado con F2 y E2 (`6_subworkflows/Grupo_Uno_evidencia_subworkflows_F2_E2.md`).
+**Resultado de las pruebas:** 12 de 12 con el resultado esperado, ejecutadas el 13-12-2026 con embeddings reales sobre la versión final, con los subworkflows SF-01, SF-02 y SF-03 conectados. Las 12 respuestas completas y el resumen están en `2_agente-herramienta/evidencias/`.
 
 ## Contenido de la entrega
 1. **Registro de iteraciones**: `1_registro-iteraciones/Grupo_Uno_registro-iteraciones.md`. La versión más reciente es la **V3**, que combina descomposición de tareas y few-shot con contexto RAG. V1 y V2 se ejecutaron de nuevo el 13-12-2026 con los mismos correos de prueba, y su efecto quedó comprobado con evidencia en `1_registro-iteraciones/evidencias/`. El efecto de los embeddings reales sobre la búsqueda también quedó comprobado (ver `3_base-conocimiento`).
@@ -17,6 +17,13 @@ Clasifica los correos de reclamo que los proveedores envían a Adquisiciones de 
    - `Grupo_Uno_SF01_ErroresHTTP.json` · **SF-01, manejo de errores HTTP.** Recibe `reclamo_id, servicio, codigo_http, intento, mensaje_error` y devuelve `accion, estado_resultante, motivo_registrado`. Solo 429/5xx/timeout se reintentan (máx. 3); 401/403 alertan a TI; 404 pide antecedentes; 400 va a revisión manual.
    - `Grupo_Uno_SF02_Notificaciones.json` · **SF-02, notificaciones y escalamiento.** Recibe `destinatario, tipo_alerta, asunto, cuerpo, thread_id` y devuelve `enviado, message_id, timestamp`. En este avance arma y valida el mensaje en **modo simulado** (no lo envía).
    - `Grupo_Uno_SF03_Persistencia.json` · **SF-03, persistencia y trazabilidad.** Guarda el caso en la tabla `reclamos` de PostgreSQL con un UPSERT idempotente por id del correo (`Grupo_Uno_tabla_reclamos.sql`) y devuelve `reclamo_id, operacion, timestamp`. Un caso cerrado por una persona no se sobrescribe.
+
+### Correcciones tras la revisión del grupo (13-12-2026)
+- Si el modelo devuelve un JSON inválido, el caso ya no se confunde con «faltan datos»: pasa a la derivación humana con el motivo «Salida del modelo no válida».
+- Un adjunto ilegible detiene la entrada antes de la IA aunque el correo tenga texto.
+- El umbral de distancia solo puede cambiarse desde la petición con `MODO_PRUEBAS = true` (nodo `0. Parámetros`); en producción va en `false`.
+- Se comprueba que el código de proveedor que devuelve el ERP sea el mismo del correo; si no coincide, el caso va a revisión humana por identificación dudosa.
+- El script de pruebas espera 25 segundos entre correos (límite de tokens de Groq).
 
 ## Workflow integrado
 `Grupo_Uno_AgenteAvance2.json` conecta en un solo flujo, de punta a punta:
@@ -46,4 +53,3 @@ El JSON no contiene claves; solo los nombres de las credenciales. Los ID de los 
 - La herramienta consulta el **maestro de proveedores** y no la factura. El laboratorio no tiene una ruta para buscar los folios F-910 a F-913 del caso; la guía de la actividad permite usar una ruta del laboratorio que tenga sentido para el caso, y aquí verifica la identidad y el estado del proveedor que reclama. En la entrega final se reemplaza por una consulta de documentos.
 - La **pertinencia** de la búsqueda quedó comprobada solo en parte. Con embeddings reales, los reclamos se separan de un correo ajeno y recuperan fragmentos del tema correcto. Pero el fragmento general KB-01 sale primero en casi todos, y la muestra es pequeña: 8 fragmentos y 12 correos (ver `3_base-conocimiento/Grupo_Uno_base-conocimiento.md`).
 - El **envío real de correos** por Gmail: SF-02 ya arma, valida y devuelve el mensaje, pero en este avance no lo envía (modo simulado), porque los correos de prueba usan dominios ficticios. La entrada sigue siendo el webhook; el disparador por Gmail se conecta en la siguiente etapa.
-- La **batería de 12 pruebas** se ejecutó antes de conectar los subworkflows; con ellos conectados se volvieron a probar F2 y E2.

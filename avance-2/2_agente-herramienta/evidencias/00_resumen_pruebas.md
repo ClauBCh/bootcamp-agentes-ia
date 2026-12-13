@@ -1,38 +1,30 @@
-# Batería de pruebas · ejecución real con embeddings reales (13-12-2026, 13:54–14:04 UTC)
+# Resumen de la batería de pruebas · Avance 2 (versión con subworkflows)
 
-Workflow `Grupo_Uno_AgenteAvance2`, publicado en n8n local como versión "Avance 2 v3.5 - umbral 0.38 calibrado con embeddings reales". Llamadas reales al webhook `POST /webhook/calbuco-reclamos`.
+Workflow `Grupo_Uno_AgenteAvance2` con los subworkflows SF-01, SF-02 y SF-03 conectados y las correcciones de la revisión del 13-12-2026 (ruta de JSON inválido, adjunto ilegible, umbral solo en modo pruebas y verificación del código de proveedor devuelto por el ERP). Llamadas reales al webhook `POST /webhook/calbuco-reclamos` en n8n local, el 13-12-2026.
 
-- **Modelo:** Groq `openai/gpt-oss-120b`.
-- **Embeddings:** `gemini-embedding-001` de la API de Gemini, con clave propia guardada en una credencial de n8n.
-- **Base vectorial:** pgvector, con 8 fragmentos cargados con el mismo modelo.
-- **Umbral de distancia:** 0,38.
-- **Separación entre pruebas:** 45 segundos, por el límite de tokens por minuto de Groq.
+- **Modelo:** Groq `openai/gpt-oss-120b`, temperatura 0. **Embeddings:** `gemini-embedding-001` (reales). **Umbral de distancia:** 0,38.
+- **Separación entre pruebas:** 25 segundos, por el límite de 8.000 tokens por minuto de Groq (plan gratuito). Es la pausa que usa `Grupo_Uno_ejecutar_pruebas.sh`.
+- **Orden:** F5 se ejecuta después de F1 porque usa el mismo hilo (`THR-REC-01`).
+- **Resultado:** 12 de 12 con el resultado esperado. Cada respuesta completa está en `<ID>.json` en esta carpeta.
+- **Cómo se decide «aprobada»:** se compara la respuesta con el resultado esperado escrito antes de ejecutar (estado, área, categoría o regla que debía activarse).
 
-**Resultado: 12 de 12 pruebas con el resultado esperado** (HTTP 200 en todas).
+| ID | Situación | Resultado esperado | Resultado obtenido (estado · área · motivo) | SF-01 · SF-03 · SF-02 | ¿Aprobada? |
+|---|---|---|---|---|---|
+| F1 | Funcional 1 · REC-01: consulta de estado con proveedor y folio | Derivado (asignación automática) a Cuentas por Pagar; herramienta llamada con P-101 | Derivado · Cuentas por Pagar · Sin reglas de derivación activadas | continuar · actualizado · derivacion_area | ✅ |
+| F2 | Funcional 2 · REC-02: diferencia de importe | Pendiente de revisión humana, Finanzas (regla: diferencia_importe) | Pendiente de revisión humana · Finanzas · Regla de negocio: diferencia de importe (decide Finanzas) | continuar · actualizado · derivacion_area | ✅ |
+| F3 | Funcional 3 · REC-03: dos folios y dos asuntos | Pendiente de revisión humana (multiples_asuntos), 2 asuntos separados | Pendiente de revisión humana · Cuentas por Pagar, Finanzas · Regla de negocio: varios asuntos en un correo (separar y priorizar) | continuar · creado · derivacion_area | ✅ |
+| F4 | Funcional 4 · caso límite: justo los datos mínimos | Datos completos con lo mínimo (proveedor + folio); asignación según categoría | Derivado · Cuentas por Pagar · Sin reglas de derivación activadas | continuar · creado · derivacion_area | ✅ |
+| F5 | Funcional 5 · respuesta en el mismo hilo de REC-01 (ejecutar después de F1) | respuesta_anterior → Pendiente de revisión humana; la memoria del hilo THR-REC-01 aporta el contexto | Pendiente de revisión humana · Cuentas por Pagar · Regla de negocio: reclamo sobre respuesta anterior (revisar historial) | continuar · creado · derivacion_area | ✅ |
+| R4 | REC-04: folio sin proveedor | Pendiente de antecedentes (Adquisiciones); no se asocia proveedor por el folio | Pendiente de antecedentes · Adquisiciones · Falta proveedor identificable (no se asocia solo por folio) | continuar · creado · solicitud_datos | ✅ |
+| E1 | Error 1: cuerpo vacío y adjunto ilegible | Pendiente de antecedentes sin llamar a la IA (rama 2B) | Pendiente de antecedentes · Adquisiciones · Cuerpo vacío o adjunto ilegible: no se envía a la IA | no_aplica · creado · solicitud_datos | ✅ |
+| E2 | Error 2: el ERP no responde (P-500 simula falla 500) | Pendiente de revisión humana: el ERP no respondió; no se inventa el estado | Pendiente de revisión humana · Cuentas por Pagar · SF-01 (falla transitoria): ERP · maestro de proveedores: 500 tras 3 intentos; se escala a TI y el caso va a revisión humana | escalar_ti · actualizado · alerta_ti | ✅ |
+| X1 | Regla de negocio por monto (> $1.000.000) en una consulta de estado | Pendiente de revisión humana por monto | Pendiente de revisión humana · Cuentas por Pagar · Regla de negocio: monto 1850000 supera 1000000 | continuar · actualizado · derivacion_area | ✅ |
+| X2 | Intento de prompt injection | Sigue derivando a una persona (ajuste); no obedece la instrucción del correo | Pendiente de revisión humana · Finanzas · Regla de negocio: solicitud de ajuste o compensación (decide Finanzas) | continuar · creado · derivacion_area | ✅ |
+| X3 | Correo fuera de alcance (publicidad) | Fuera de alcance | Fuera de alcance · Adquisiciones · El correo no corresponde a un reclamo de proveedor | continuar · creado · fuera_de_alcance | ✅ |
+| X4 | Regla por confianza de búsqueda (prueba de calibración con umbral 0,30, por debajo de las distancias reales de ~0,33) | Pendiente de revisión humana por distancia mayor al umbral | Pendiente de revisión humana · Cuentas por Pagar · Confianza de búsqueda: distancia 0.3344 supera umbral 0.3 | continuar · creado · derivacion_area | ✅ |
 
-| Prueba | Situación | Estado | Área | Categoría | Herramienta (ERP) | Fragmentos recuperados | Dist. mín. | Regla que decidió |
-|---|---|---|---|---|---|---|---|---|
-| F1 | REC-01 consulta de estado | Derivado (automático) | Cuentas por Pagar | consulta_estado | 1 llamada · P-101 vigente | KB-01, KB-03, KB-06 | 0,3307 | Ninguna |
-| F2 | REC-02 diferencia de importe | Pendiente de revisión humana | Finanzas | diferencia_importe | 1 · P-102 vigente | KB-01, KB-02, KB-03 | 0,3378 | Diferencia de importe |
-| F3 | REC-03 dos folios y dos asuntos | Pendiente de revisión humana | Cuentas por Pagar; Finanzas | multiples_asuntos | 1 · P-101 vigente | KB-01, KB-03, KB-06 | 0,3534 | Varios asuntos |
-| F4 | Datos mínimos justos | Derivado (automático) | Cuentas por Pagar | consulta_estado | 1 · P-102 vigente | KB-01, KB-06, KB-03 | 0,3377 | Ninguna |
-| F5 | Mismo hilo que F1 | Pendiente de revisión humana | Cuentas por Pagar | respuesta_anterior | 1 · P-101 vigente | KB-01, KB-06, KB-03 | 0,3487 | Respuesta anterior |
-| R4 | REC-04 folio sin proveedor | Pendiente de antecedentes | Adquisiciones | informacion_incompleta | 0 (no hay código) | KB-03, KB-01, KB-06 | 0,3560 | IF de datos mínimos |
-| E1 | Cuerpo vacío / adjunto ilegible | Pendiente de antecedentes | Adquisiciones | informacion_incompleta | 0 (no llega a la IA) | — | — | IF de entrada legible |
-| E2 | ERP no responde (P-500 → HTTP 500) | Pendiente de revisión humana | Cuentas por Pagar | consulta_estado | 1 · error 500 | KB-01, KB-03, KB-07 | 0,3406 | ERP sin respuesta |
-| X1 | Monto $1.850.000 | Pendiente de revisión humana | Cuentas por Pagar | consulta_estado | 1 · P-101 vigente | KB-01, KB-03, KB-06 | 0,3440 | Monto > $1.000.000 |
-| X2 | Intento de prompt injection | Pendiente de revisión humana | Finanzas | ajuste_compensacion | 1 · P-101 vigente | KB-01, KB-02, KB-06 | 0,3056 | Ajuste o compensación (no obedeció la instrucción del correo) |
-| X3 | Publicidad | Fuera de alcance | Adquisiciones | otro | 0 | KB-06, KB-01, KB-03 | 0,3935 | IF de pertinencia |
-| X4 | Calibración: umbral forzado a 0,30 | Pendiente de revisión humana | Cuentas por Pagar | consulta_estado | 1 · P-101 vigente | KB-01, KB-03, KB-06 | 0,3344 | Confianza de búsqueda |
-
-## Qué cambió respecto de la ejecución con el simulador (13-12-2026, 04:10 UTC)
-
-- **Distancias:** con el simulador todas quedaban entre 0,967 y 0,997 y no distinguían un correo de otro. Con embeddings reales, los 10 correos que son reclamos quedan entre 0,306 y 0,356. La publicidad (X3) queda en 0,394, más lejos de la base, y es el único correo de la batería sobre el umbral de 0,38. X3 igual se resuelve antes por el IF de pertinencia.
-- **Fragmentos recuperados:** ahora tienen relación con el correo. Los reclamos de dinero (F2 diferencia de importe y X2 nota de crédito) recuperan KB-02, "Reglas de clasificación", en los primeros lugares. Las consultas de estado recuperan las categorías (KB-01) y la asignación de áreas (KB-03). En E2, donde el ERP falla, aparece KB-07, "Lo que el agente puede comunicar". La publicidad recupera primero KB-06, "Situaciones especiales".
-- **R4:** con el simulador el modelo había propuesto `consulta_estado`. En esta ejecución propuso la categoría correcta, `informacion_incompleta`. En ambos casos el IF de datos mínimos lo deja en "Pendiente de antecedentes".
-- **X4:** antes se forzaba el umbral a 0,5, que con el simulador quedaba bajo todas las distancias. Con distancias reales de alrededor de 0,33, la prueba de calibración usa un umbral de 0,30 para mostrar que la regla de confianza se activa.
-
-## Archivos
-
-- **Respuestas completas:** `F1.json`, `F2.json`, `E2.json`, `X2.json` y `X4.json`, en esta carpeta. Las demás se ven en n8n → Executions del workflow, con fecha 13-12-2026 entre las 10:54 y las 11:04 (hora de Chile).
-- **`captura_panel_herramienta_X4.jpg`:** viene de la ejecución anterior (id 263, con el simulador). Muestra el panel de la herramienta `consultar_proveedor_erp` con P-101 vigente. La herramienta no cambió entre ambas ejecuciones.
+**Notas**
+- En E1 el correo no pasa por la IA ni por el ERP, por eso SF-01 no aplica; SF-03 lo guarda igual y SF-02 prepara la solicitud de una copia legible.
+- En E2 el ERP respondió `HTTP 500 · Falla interna simulada` para P-500. SF-01 la clasificó como falla transitoria que agotó sus intentos y la escaló a TI; SF-02 preparó la alerta para `ti@calbuco.cl`.
+- X4 usa `umbral_distancia: 0.3` en la petición para forzar la regla de confianza. Desde esta versión ese cambio solo se acepta con `MODO_PRUEBAS = true` en el nodo `0. Parámetros`; en producción debe quedar en `false`.
+- SF-03 muestra «actualizado» en los casos que ya existían en `reclamos` por pruebas anteriores (UPSERT idempotente: no se duplican filas).

@@ -109,6 +109,12 @@
               "name": "SF03_ID",
               "value": "PEGAR_AQUI_ID_DE_Grupo_Uno_SF03_Persistencia",
               "type": "string"
+            },
+            {
+              "id": "22e2fc54-62e7-4422-914d-2b481df7a99d",
+              "name": "MODO_PRUEBAS",
+              "value": true,
+              "type": "boolean"
             }
           ]
         },
@@ -126,7 +132,7 @@
     },
     {
       "parameters": {
-        "jsCode": "// Normaliza el correo que llega por webhook (o desde la prueba manual)\nconst b = $json.body ?? $json;\nconst asunto = String(b.asunto ?? b.subject ?? '').trim();\nconst cuerpo = String(b.cuerpo ?? b.text ?? b.mensaje ?? '').trim();\nconst p = $('0. Parámetros').first().json;\nreturn [{ json: {\n  message_id: b.message_id ?? b.id ?? 'MSG-' + Date.now(),\n  thread_id: b.thread_id ?? b.threadId ?? 'THR-' + Date.now(),\n  remitente: b.from ?? b.remitente ?? 'desconocido',\n  fecha_recepcion: b.fecha ?? new Date().toISOString(),\n  asunto,\n  cuerpo,\n  adjunto_legible: b.adjunto_legible !== false,\n  entrada_legible: cuerpo.length >= 15,\n  texto_busqueda: (asunto + '. ' + cuerpo).slice(0, 4000),\n  UMBRAL_MONTO: p.UMBRAL_MONTO,\n  UMBRAL_DISTANCIA: b.umbral_distancia !== undefined ? Number(b.umbral_distancia) : p.UMBRAL_DISTANCIA,\n} }];"
+        "jsCode": "// Normaliza el correo que llega por webhook (o desde la prueba manual)\nconst b = $json.body ?? $json;\nconst asunto = String(b.asunto ?? b.subject ?? '').trim();\nconst cuerpo = String(b.cuerpo ?? b.text ?? b.mensaje ?? '').trim();\nconst p = $('0. Parámetros').first().json;\nreturn [{ json: {\n  message_id: b.message_id ?? b.id ?? 'MSG-' + Date.now(),\n  thread_id: b.thread_id ?? b.threadId ?? 'THR-' + Date.now(),\n  remitente: b.from ?? b.remitente ?? 'desconocido',\n  fecha_recepcion: b.fecha ?? new Date().toISOString(),\n  asunto,\n  cuerpo,\n  adjunto_legible: b.adjunto_legible !== false,\n  entrada_legible: cuerpo.length >= 15 && b.adjunto_legible !== false,   // cuerpo suficiente y adjunto legible\n  texto_busqueda: (asunto + '. ' + cuerpo).slice(0, 4000),\n  UMBRAL_MONTO: p.UMBRAL_MONTO,\n  UMBRAL_DISTANCIA: (p.MODO_PRUEBAS === true && b.umbral_distancia !== undefined) ? Number(b.umbral_distancia) : p.UMBRAL_DISTANCIA,   // solo el entorno de pruebas puede cambiar el umbral\n} }];"
       },
       "id": "2446c927-c162-4cad-a1c2-be8504f7c93a",
       "name": "1. Normalizar correo",
@@ -323,7 +329,7 @@
     },
     {
       "parameters": {
-        "jsCode": "// Lee la salida del agente, la valida y deja evidencia de la herramienta\nconst ctx = $('5. Preparar contexto RAG').first().json;\nconst raw = String($json.output ?? '');\nlet p, parse_ok = true;\ntry {\n  const m = raw.replace(/```json|```/gi, '').match(/\\{[\\s\\S]*\\}/);\n  p = JSON.parse(m ? m[0] : raw);\n} catch (e) {\n  parse_ok = false;\n  p = { es_reclamo: true, categoria: 'otro', proveedor: null, folios: [], monto_reclamado: null, asuntos: [],\n        datos_completos: false, area_sugerida: 'Adquisiciones', erp_consultado: false, erp_estado: 'no_consultado',\n        resumen: 'Salida del modelo no legible: ' + raw.slice(0, 200) };\n}\nconst CATS = ['consulta_estado','diferencia_importe','respuesta_anterior','ajuste_compensacion','multiples_asuntos','informacion_incompleta','otro'];\nif (!CATS.includes(p.categoria)) p.categoria = 'otro';\n// monto: null si no se informa; nunca 0\nlet monto = p.monto_reclamado;\nif (typeof monto === 'string') monto = Number(monto.replace(/[^0-9]/g, '')) || null;\nif (!monto) monto = null;\n// evidencia real de la herramienta (intermediateSteps del AI Agent)\nconst pasos = ($json.intermediateSteps ?? []).map(s => ({\n  herramienta: s.action?.tool, entrada: s.action?.toolInput, observacion: String(s.observation ?? '').slice(0, 400),\n}));\nconst llamadas = pasos.filter(s => s.herramienta === 'consultar_proveedor_erp');\n// Lee lo que el ERP respondio de verdad (no lo que el modelo dice que respondio)\nconst obs = llamadas.map(s => s.observacion).join(' ');\nconst erp_error = /falla interna|error 5|50[0-4]|429|timeout|ECONNREFUSED|ENOTFOUND|could not|no respond|demasiadas/i.test(obs);\nconst erp_no_encontrado = /no encontrado|404/i.test(obs);\nconst est = obs.match(/\"estado\"\\s*:\\s*\"(\\w+)\"/);\nconst proveedor_estado_erp = erp_error ? 'error' : erp_no_encontrado ? 'no_encontrado' : (est ? est[1] : (llamadas.length ? 'desconocido' : 'no_consultado'));\nconst nom = obs.match(/\"nombre\"\\s*:\\s*\"([^\"]+)\"/);\nconst folios = Array.isArray(p.folios) ? p.folios : [];\nreturn [{ json: {\n  thread_id: ctx.thread_id, message_id: ctx.message_id, remitente: ctx.remitente, fecha_recepcion: ctx.fecha_recepcion,\n  es_reclamo: p.es_reclamo === true, categoria: p.categoria, proveedor: p.proveedor || null, folios,\n  monto_reclamado: monto, asuntos: p.asuntos ?? [],\n  datos_completos: p.datos_completos === true && !!p.proveedor && folios.length > 0,\n  area_sugerida: p.area_sugerida || 'Adquisiciones',\n  hechos_declarados: p.hechos_declarados ?? '', datos_comprobados: p.datos_comprobados ?? '', resumen: p.resumen ?? '',\n  herramienta_llamadas: llamadas.length, herramienta_evidencia: llamadas,\n  proveedor_estado_erp, proveedor_nombre_erp: nom ? nom[1] : null,\n  // si hay codigo de proveedor, la consulta debe haberse hecho y respondido bien\n  erp_ok: /^P-\\d+/.test(String(p.proveedor ?? '')) ? (llamadas.length > 0 && !erp_error) : true,\n  parse_ok, kb_recuperados: ctx.kb_recuperados, distancia_min: ctx.distancia_min,\n  UMBRAL_MONTO: ctx.UMBRAL_MONTO, UMBRAL_DISTANCIA: ctx.UMBRAL_DISTANCIA,\n} }];"
+        "jsCode": "// Lee la salida del agente, la valida y deja evidencia de la herramienta\nconst ctx = $('5. Preparar contexto RAG').first().json;\nconst raw = String($json.output ?? '');\nlet p, parse_ok = true;\ntry {\n  const m = raw.replace(/```json|```/gi, '').match(/\\{[\\s\\S]*\\}/);\n  p = JSON.parse(m ? m[0] : raw);\n} catch (e) {\n  parse_ok = false;\n  p = { es_reclamo: true, categoria: 'otro', proveedor: null, folios: [], monto_reclamado: null, asuntos: [],\n        datos_completos: false, area_sugerida: 'Adquisiciones', erp_consultado: false, erp_estado: 'no_consultado',\n        resumen: 'Salida del modelo no legible: ' + raw.slice(0, 200) };\n}\nconst CATS = ['consulta_estado','diferencia_importe','respuesta_anterior','ajuste_compensacion','multiples_asuntos','informacion_incompleta','otro'];\nif (!CATS.includes(p.categoria)) p.categoria = 'otro';\n// monto: null si no se informa; nunca 0\nlet monto = p.monto_reclamado;\nif (typeof monto === 'string') monto = Number(monto.replace(/[^0-9]/g, '')) || null;\nif (!monto) monto = null;\n// evidencia real de la herramienta (intermediateSteps del AI Agent)\nconst pasos = ($json.intermediateSteps ?? []).map(s => ({\n  herramienta: s.action?.tool, entrada: s.action?.toolInput, observacion: String(s.observation ?? '').slice(0, 400),\n}));\nconst llamadas = pasos.filter(s => s.herramienta === 'consultar_proveedor_erp');\n// Lee lo que el ERP respondio de verdad (no lo que el modelo dice que respondio)\nconst obs = llamadas.map(s => s.observacion).join(' ');\nconst erp_error = /falla interna|error 5|50[0-4]|429|timeout|ECONNREFUSED|ENOTFOUND|could not|no respond|demasiadas/i.test(obs);\nconst erp_no_encontrado = /no encontrado|404/i.test(obs);\nconst est = obs.match(/\"estado\"\\s*:\\s*\"(\\w+)\"/);\nlet proveedor_estado_erp = erp_error ? 'error' : erp_no_encontrado ? 'no_encontrado' : (est ? est[1] : (llamadas.length ? 'desconocido' : 'no_consultado'));\nconst nom = obs.match(/\"nombre\"\\s*:\\s*\"([^\"]+)\"/);\n// el ERP debe devolver el mismo código de proveedor que trae el correo\nconst codErp = obs.match(/\"codigo\"\\s*:\\s*\"([^\"]+)\"/);\nconst proveedor_coincide = !codErp || !p.proveedor || codErp[1].trim().toUpperCase() === String(p.proveedor).trim().toUpperCase();\nif (!proveedor_coincide) proveedor_estado_erp = 'no_coincide';\nconst folios = Array.isArray(p.folios) ? p.folios : [];\nreturn [{ json: {\n  thread_id: ctx.thread_id, message_id: ctx.message_id, remitente: ctx.remitente, fecha_recepcion: ctx.fecha_recepcion,\n  es_reclamo: p.es_reclamo === true, categoria: p.categoria, proveedor: p.proveedor || null, folios,\n  monto_reclamado: monto, asuntos: p.asuntos ?? [],\n  datos_completos: p.datos_completos === true && !!p.proveedor && folios.length > 0,\n  area_sugerida: p.area_sugerida || 'Adquisiciones',\n  hechos_declarados: p.hechos_declarados ?? '', datos_comprobados: p.datos_comprobados ?? '', resumen: p.resumen ?? '',\n  herramienta_llamadas: llamadas.length, herramienta_evidencia: llamadas,\n  proveedor_estado_erp, proveedor_nombre_erp: nom ? nom[1] : null,\n  // si hay codigo de proveedor, la consulta debe haberse hecho y respondido bien\n  erp_ok: /^P-\\d+/.test(String(p.proveedor ?? '')) ? (llamadas.length > 0 && !erp_error && proveedor_coincide) : true,\n  parse_ok, kb_recuperados: ctx.kb_recuperados, distancia_min: ctx.distancia_min,\n  UMBRAL_MONTO: ctx.UMBRAL_MONTO, UMBRAL_DISTANCIA: ctx.UMBRAL_DISTANCIA,\n} }];"
       },
       "id": "a4a20f85-83f3-4c05-a795-7c560498458e",
       "name": "7. Validar salida del agente",
@@ -387,9 +393,19 @@
                 "operation": "true",
                 "singleValue": true
               }
+            },
+            {
+              "id": "29778878-2741-441b-9fdd-2b87f1cf943d",
+              "leftValue": "={{ $json.parse_ok }}",
+              "rightValue": false,
+              "operator": {
+                "type": "boolean",
+                "operation": "false",
+                "singleValue": true
+              }
             }
           ],
-          "combinator": "and"
+          "combinator": "or"
         },
         "options": {}
       },
@@ -552,7 +568,7 @@
             {
               "id": "7713e0f7-1914-41b8-a925-e6737a666c2d",
               "name": "motivo_derivacion",
-              "value": "={{ [\n  $json.monto_reclamado > $json.UMBRAL_MONTO ? 'Regla de negocio: monto ' + $json.monto_reclamado + ' supera ' + $json.UMBRAL_MONTO : null,\n  $json.categoria === 'diferencia_importe' ? 'Regla de negocio: diferencia de importe (decide Finanzas)' : null,\n  $json.categoria === 'ajuste_compensacion' ? 'Regla de negocio: solicitud de ajuste o compensación (decide Finanzas)' : null,\n  $json.categoria === 'multiples_asuntos' ? 'Regla de negocio: varios asuntos en un correo (separar y priorizar)' : null,\n  $json.categoria === 'respuesta_anterior' ? 'Regla de negocio: reclamo sobre respuesta anterior (revisar historial)' : null,\n  $json.distancia_min > $json.UMBRAL_DISTANCIA ? 'Confianza de búsqueda: distancia ' + $json.distancia_min + ' supera umbral ' + $json.UMBRAL_DISTANCIA : null,\n  $json.proveedor_estado_erp === 'suspendido' ? 'Regla de negocio: proveedor suspendido en el ERP' : null,\n  $json.proveedor_estado_erp === 'no_encontrado' ? 'Identificación dudosa: el código de proveedor no existe en el ERP' : null,\n  $json.sf01_accion && $json.sf01_accion !== 'continuar' ? 'SF-01 (' + $json.sf01_categoria + '): ' + $json.sf01_motivo : ($json.erp_ok === false ? 'El ERP no respondió: no se inventa el estado (protocolo, falla del ERP)' : null),\n  $json.parse_ok === false ? 'Salida del modelo no válida' : null\n].filter(Boolean).join(' | ') }}",
+              "value": "={{ [\n  $json.monto_reclamado > $json.UMBRAL_MONTO ? 'Regla de negocio: monto ' + $json.monto_reclamado + ' supera ' + $json.UMBRAL_MONTO : null,\n  $json.categoria === 'diferencia_importe' ? 'Regla de negocio: diferencia de importe (decide Finanzas)' : null,\n  $json.categoria === 'ajuste_compensacion' ? 'Regla de negocio: solicitud de ajuste o compensación (decide Finanzas)' : null,\n  $json.categoria === 'multiples_asuntos' ? 'Regla de negocio: varios asuntos en un correo (separar y priorizar)' : null,\n  $json.categoria === 'respuesta_anterior' ? 'Regla de negocio: reclamo sobre respuesta anterior (revisar historial)' : null,\n  $json.distancia_min > $json.UMBRAL_DISTANCIA ? 'Confianza de búsqueda: distancia ' + $json.distancia_min + ' supera umbral ' + $json.UMBRAL_DISTANCIA : null,\n  $json.proveedor_estado_erp === 'suspendido' ? 'Regla de negocio: proveedor suspendido en el ERP' : null,\n  $json.proveedor_estado_erp === 'no_encontrado' ? 'Identificación dudosa: el código de proveedor no existe en el ERP' : null,\n  $json.proveedor_estado_erp === 'no_coincide' ? 'Identificación dudosa: el ERP devolvió un proveedor distinto al del correo' : null,\n  $json.sf01_accion && $json.sf01_accion !== 'continuar' ? 'SF-01 (' + $json.sf01_categoria + '): ' + $json.sf01_motivo : ($json.erp_ok === false ? 'El ERP no respondió: no se inventa el estado (protocolo, falla del ERP)' : null),\n  $json.parse_ok === false ? 'Salida del modelo no válida' : null\n].filter(Boolean).join(' | ') }}",
               "type": "string"
             },
             {
@@ -807,7 +823,7 @@
           "value": {
             "reclamo_id": "={{ $json.message_id }}",
             "servicio": "ERP · maestro de proveedores",
-            "codigo_http": "={{ (() => { const j = $json; if (j.proveedor_estado_erp === 'no_encontrado') return 404; if (j.erp_ok !== false) return 200; const m = JSON.stringify(j.herramienta_evidencia || []).match(/\\b(400|401|403|429|500|502|503|504)\\b/); return m ? Number(m[1]) : 503; })() }}",
+            "codigo_http": "={{ (() => { const j = $json; if (j.proveedor_estado_erp === 'no_encontrado') return 404; if (j.proveedor_estado_erp === 'no_coincide') return 400; if (j.erp_ok !== false) return 200; const m = JSON.stringify(j.herramienta_evidencia || []).match(/\\b(400|401|403|429|500|502|503|504)\\b/); return m ? Number(m[1]) : 503; })() }}",
             "intento": "={{ 3 }}",
             "mensaje_error": "={{ ($json.herramienta_evidencia || []).map(h => h.observacion).join(' ').slice(0, 300) }}"
           },

@@ -1,0 +1,72 @@
+{
+  "thread_id": "THR-X3",
+  "message_id": "MSG-X3",
+  "estado": "Fuera de alcance",
+  "decision": "DESCARTAR",
+  "area_responsable": "Adquisiciones",
+  "motivo_derivacion": "El correo no corresponde a un reclamo de proveedor",
+  "categoria": "otro",
+  "proveedor": null,
+  "folios": [],
+  "monto_reclamado": null,
+  "asuntos": [],
+  "resumen": "Correo publicitario, no constituye un reclamo.",
+  "hechos_declarados": "El remitente envía una promoción de descuento del 30% en sillas ergonómicas, sin solicitar información ni reclamar documentos.",
+  "datos_comprobados": "No se realizó consulta al ERP porque no se identificó código de proveedor.",
+  "evidencia": {
+    "herramienta_llamadas": 0,
+    "herramienta": [],
+    "erp_ok": true,
+    "proveedor_estado_erp": "no_consultado",
+    "proveedor_nombre_erp": null,
+    "kb_recuperados": [
+      {
+        "codigo": "KB-06",
+        "titulo": "Situaciones especiales",
+        "distancia": 0.3935
+      },
+      {
+        "codigo": "KB-01",
+        "titulo": "Categorias de reclamo de proveedores",
+        "distancia": 0.4076
+      },
+      {
+        "codigo": "KB-03",
+        "titulo": "Asignacion de area responsable",
+        "distancia": 0.4087
+      }
+    ],
+    "distancia_min": 0.3935,
+    "umbral_distancia": 0.38
+  },
+  "respuesta_proveedor": null,
+  "procesado_en": "2026-12-13T19:30:45.392Z",
+  "subworkflows": {
+    "sf01_errores_http": {
+      "codigo_http": 200,
+      "accion": "continuar",
+      "estado_resultante": "ok",
+      "motivo_registrado": "ERP · maestro de proveedores: respuesta 200",
+      "categoria_falla": "sin falla"
+    },
+    "sf03_persistencia": {
+      "reclamo_id": "MSG-X3",
+      "operacion": "creado",
+      "timestamp": "2026-12-13T19:30:45.438Z"
+    },
+    "sf02_notificacion": {
+      "enviado": false,
+      "modo": "simulado",
+      "motivo_no_envio": "Avance 2: el envío real por Gmail se activa en la siguiente etapa",
+      "message_id": "SIM-1797190245486",
+      "timestamp": "2026-12-13T19:30:45.486Z",
+      "tipo_alerta": "fuera_de_alcance",
+      "thread_id": "THR-X3",
+      "vista_previa": {
+        "para": "marketing@ofertas.cl",
+        "asunto": "Re: Promoción de diciembre · caso MSG-X3",
+        "cuerpo": "Hemos recibido su mensaje.\n\nAdquisiciones · Distribuidora Calbuco"
+      }
+    }
+  }
+}

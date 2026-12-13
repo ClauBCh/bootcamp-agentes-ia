@@ -1,0 +1,94 @@
+{
+  "thread_id": "THR-REC-03",
+  "message_id": "MSG-F3",
+  "estado": "Pendiente de revisión humana",
+  "decision": "DERIVAR_A_PERSONA",
+  "area_responsable": "Cuentas por Pagar, Finanzas",
+  "motivo_derivacion": "Regla de negocio: varios asuntos en un correo (separar y priorizar)",
+  "categoria": "multiples_asuntos",
+  "proveedor": "P-101",
+  "folios": [
+    "F-910",
+    "F-913"
+  ],
+  "monto_reclamado": 309400,
+  "asuntos": [
+    {
+      "folio": "F-910",
+      "solicitud": "estado de la factura",
+      "area": "Cuentas por Pagar"
+    },
+    {
+      "folio": "F-913",
+      "solicitud": "compensar la factura con saldo a favor por $309400",
+      "area": "Finanzas"
+    }
+  ],
+  "resumen": "Consulta de estado de F-910 y solicitud de compensación de F-913 por $309400 de P-101.",
+  "hechos_declarados": "El proveedor solicita el estado de la factura F-910 y pide compensar la factura F-913 por $309400 con el saldo a favor.",
+  "datos_comprobados": "ERP: proveedor P-101 existe y está vigente. No se verificó el estado ni la compensación de los folios.",
+  "evidencia": {
+    "herramienta_llamadas": 1,
+    "herramienta": [
+      {
+        "herramienta": "consultar_proveedor_erp",
+        "entrada": {
+          "codigo": "P-101"
+        },
+        "observacion": "{\n  \"codigo\": \"P-101\",\n  \"nombre\": \"Ferretería Andes\",\n  \"estado\": \"vigente\"\n}"
+      }
+    ],
+    "erp_ok": true,
+    "proveedor_estado_erp": "vigente",
+    "proveedor_nombre_erp": "Ferretería Andes",
+    "kb_recuperados": [
+      {
+        "codigo": "KB-01",
+        "titulo": "Categorias de reclamo de proveedores",
+        "distancia": 0.3534
+      },
+      {
+        "codigo": "KB-03",
+        "titulo": "Asignacion de area responsable",
+        "distancia": 0.361
+      },
+      {
+        "codigo": "KB-06",
+        "titulo": "Situaciones especiales",
+        "distancia": 0.3683
+      }
+    ],
+    "distancia_min": 0.3534,
+    "umbral_distancia": 0.38
+  },
+  "respuesta_proveedor": "Su solicitud fue registrada y derivada al área responsable para su revisión. Esta confirmación no implica que el reclamo haya sido aprobado o resuelto.",
+  "procesado_en": "2026-12-13T19:26:23.645Z",
+  "subworkflows": {
+    "sf01_errores_http": {
+      "codigo_http": 200,
+      "accion": "continuar",
+      "estado_resultante": "ok",
+      "motivo_registrado": "ERP · maestro de proveedores: respuesta 200",
+      "categoria_falla": "sin falla"
+    },
+    "sf03_persistencia": {
+      "reclamo_id": "MSG-F3",
+      "operacion": "creado",
+      "timestamp": "2026-12-13T19:26:23.746Z"
+    },
+    "sf02_notificacion": {
+      "enviado": false,
+      "modo": "simulado",
+      "motivo_no_envio": "Avance 2: el envío real por Gmail se activa en la siguiente etapa",
+      "message_id": "SIM-1797189983824",
+      "timestamp": "2026-12-13T19:26:23.824Z",
+      "tipo_alerta": "derivacion_area",
+      "thread_id": "THR-REC-03",
+      "vista_previa": {
+        "para": "cobranzas@p101.cl",
+        "asunto": "Re: F-910 y compensación F-913 · caso MSG-F3",
+        "cuerpo": "Su solicitud fue registrada y derivada al área responsable para su revisión. Esta confirmación no implica que el reclamo haya sido aprobado o resuelto.\n\nAdquisiciones · Distribuidora Calbuco"
+      }
+    }
+  }
+}

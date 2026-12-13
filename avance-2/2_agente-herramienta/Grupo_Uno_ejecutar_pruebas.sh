@@ -28,7 +28,7 @@ try:
 except Exception as ex:
     print(f"| {pid} | {code} | ERROR al leer la respuesta: {ex} | | | | | | | |")
 EOF
-  sleep 3   # pausa para no superar el límite de peticiones de Groq
+  sleep 25  # pausa: Groq (plan gratuito) permite 8.000 tokens por minuto y cada correo usa ~2.500
 done
 echo ""
 echo "Listo. Respuestas en: $OUT"

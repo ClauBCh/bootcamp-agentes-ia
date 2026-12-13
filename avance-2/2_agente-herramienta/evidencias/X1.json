@@ -1,0 +1,88 @@
+{
+  "thread_id": "THR-X1",
+  "message_id": "MSG-X1",
+  "estado": "Pendiente de revisión humana",
+  "decision": "DERIVAR_A_PERSONA",
+  "area_responsable": "Cuentas por Pagar",
+  "motivo_derivacion": "Regla de negocio: monto 1850000 supera 1000000",
+  "categoria": "consulta_estado",
+  "proveedor": "P-101",
+  "folios": [
+    "F-930"
+  ],
+  "monto_reclamado": 1850000,
+  "asuntos": [
+    {
+      "folio": "F-930",
+      "solicitud": "estado de la factura",
+      "area": "Cuentas por Pagar"
+    }
+  ],
+  "resumen": "Consulta de estado de la factura F-930 de P-101.",
+  "hechos_declarados": "El proveedor pregunta por el estado de la factura F-930 por $1.850.000 emitida el 25-11-2026.",
+  "datos_comprobados": "ERP: proveedor P-101 existe y está vigente. El estado de F-930 no se comprobó.",
+  "evidencia": {
+    "herramienta_llamadas": 1,
+    "herramienta": [
+      {
+        "herramienta": "consultar_proveedor_erp",
+        "entrada": {
+          "codigo": "P-101"
+        },
+        "observacion": "{\n  \"codigo\": \"P-101\",\n  \"nombre\": \"Ferretería Andes\",\n  \"estado\": \"vigente\"\n}"
+      }
+    ],
+    "erp_ok": true,
+    "proveedor_estado_erp": "vigente",
+    "proveedor_nombre_erp": "Ferretería Andes",
+    "kb_recuperados": [
+      {
+        "codigo": "KB-01",
+        "titulo": "Categorias de reclamo de proveedores",
+        "distancia": 0.344
+      },
+      {
+        "codigo": "KB-03",
+        "titulo": "Asignacion de area responsable",
+        "distancia": 0.3486
+      },
+      {
+        "codigo": "KB-06",
+        "titulo": "Situaciones especiales",
+        "distancia": 0.375
+      }
+    ],
+    "distancia_min": 0.344,
+    "umbral_distancia": 0.38
+  },
+  "respuesta_proveedor": "Su solicitud fue registrada y derivada al área responsable para su revisión. Esta confirmación no implica que el reclamo haya sido aprobado o resuelto.",
+  "procesado_en": "2026-12-13T19:29:45.047Z",
+  "subworkflows": {
+    "sf01_errores_http": {
+      "codigo_http": 200,
+      "accion": "continuar",
+      "estado_resultante": "ok",
+      "motivo_registrado": "ERP · maestro de proveedores: respuesta 200",
+      "categoria_falla": "sin falla"
+    },
+    "sf03_persistencia": {
+      "reclamo_id": "MSG-X1",
+      "operacion": "actualizado",
+      "timestamp": "2026-12-13T19:29:45.142Z"
+    },
+    "sf02_notificacion": {
+      "enviado": false,
+      "modo": "simulado",
+      "motivo_no_envio": "Avance 2: el envío real por Gmail se activa en la siguiente etapa",
+      "message_id": "SIM-1797190185181",
+      "timestamp": "2026-12-13T19:29:45.181Z",
+      "tipo_alerta": "derivacion_area",
+      "thread_id": "THR-X1",
+      "vista_previa": {
+        "para": "cobranzas@p101.cl",
+        "asunto": "Re: Estado F-930 · caso MSG-X1",
+        "cuerpo": "Su solicitud fue registrada y derivada al área responsable para su revisión. Esta confirmación no implica que el reclamo haya sido aprobado o resuelto.\n\nAdquisiciones · Distribuidora Calbuco"
+      }
+    }
+  }
+}
