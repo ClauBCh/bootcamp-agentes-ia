@@ -1,4 +1,4 @@
-Salida del nodo "Verificar carga" — workflow Claudia_Barahona_CargaBaseConocimiento
+Salida del nodo "Verificar carga" — workflow Grupo_Uno_CargaBaseConocimiento
 Ejecución 271, n8n local, 13-12-2026 (creado_en 2026-12-13T05:39:35Z UTC)
 Modelo de embeddings: gemini-embedding-001 (API de Gemini, clave propia en la credencial de n8n)
 taskType: RETRIEVAL_DOCUMENT

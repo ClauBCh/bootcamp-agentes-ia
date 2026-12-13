@@ -1,6 +1,6 @@
 # Batería de pruebas · ejecución real con embeddings reales (13-12-2026, 13:54–14:04 UTC)
 
-Workflow `Claudia_Barahona_AgenteAvance2`, publicado en n8n local como versión "Avance 2 v3.5 - umbral 0.38 calibrado con embeddings reales". Llamadas reales al webhook `POST /webhook/calbuco-reclamos`.
+Workflow `Grupo_Uno_AgenteAvance2`, publicado en n8n local como versión "Avance 2 v3.5 - umbral 0.38 calibrado con embeddings reales". Llamadas reales al webhook `POST /webhook/calbuco-reclamos`.
 
 - **Modelo:** Groq `openai/gpt-oss-120b`.
 - **Embeddings:** `gemini-embedding-001` de la API de Gemini, con clave propia guardada en una credencial de n8n.

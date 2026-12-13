@@ -1,5 +1,5 @@
 {
-  "name": "Claudia_Barahona_AgenteAvance2",
+  "name": "Grupo_Uno_AgenteAvance2",
   "nodes": [
     {
       "parameters": {
@@ -16,7 +16,7 @@
         0,
         0
       ],
-      "webhookId": "claudia-calbuco-reclamos-avance2"
+      "webhookId": "grupo-uno-calbuco-reclamos-avance2"
     },
     {
       "parameters": {},

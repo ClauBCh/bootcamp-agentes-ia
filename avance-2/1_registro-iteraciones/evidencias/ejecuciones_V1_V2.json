@@ -1,5 +1,5 @@
 {
-  "descripcion": "Ejecuciones reales del workflow Claudia_Barahona_Prueba_Prompts_V1_V2 (webhook POST /webhook/prueba-v1-v2) en n8n local, 13-12-2026. Mismo modelo para ambas versiones: Groq openai/gpt-oss-120b, temperatura 0. Herramienta original de V1 y V2: consultar_erp_calbuco -> http://api-lab:8080/salud.",
+  "descripcion": "Ejecuciones reales del workflow Grupo_Uno_Prueba_Prompts_V1_V2 (webhook POST /webhook/prueba-v1-v2) en n8n local, 13-12-2026. Mismo modelo para ambas versiones: Groq openai/gpt-oss-120b, temperatura 0. Herramienta original de V1 y V2: consultar_erp_calbuco -> http://api-lab:8080/salud.",
   "ejecuciones": [
     {"version": "V1", "caso": "F1 (REC-01, consulta de estado)", "fecha_utc": "2026-12-13T04:42:40Z",
      "herramienta": {"nombre": "consultar_erp_calbuco", "entrada": {}, "respuesta": {"estado": "ok"}},

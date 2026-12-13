@@ -1,5 +1,5 @@
 -- ============================================================================
--- Avance 2 · Claudia Barahona · Caso D Calbuco (atención de reclamos de proveedores)
+-- Avance 2 · Grupo Uno · Caso D Calbuco (atención de reclamos de proveedores)
 -- Base de conocimiento vectorial (lecciones 11.7 y 11.9)
 -- Servicio: pgvector del laboratorio (compose.pgvector.yaml), base lab_rag, puerto 15432
 --   Desde el equipo:  psql -h localhost -p 15432 -U lab -d lab_rag
@@ -24,7 +24,7 @@ CREATE TABLE IF NOT EXISTS kb_reclamos_calbuco (
 );
 
 -- La carga de los 8 fragmentos con sus vectores la hace el workflow
--- Claudia_Barahona_CargaBaseConocimiento.json (embedContent -> INSERT ... ON CONFLICT).
+-- Grupo_Uno_CargaBaseConocimiento.json (embedContent -> INSERT ... ON CONFLICT).
 -- No se insertan vectores a mano para que cada vector provenga de una petición real.
 
 -- 3. Comprobaciones después de la carga

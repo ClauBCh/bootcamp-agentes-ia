@@ -15,7 +15,7 @@ docker compose -f compose.yaml -f "$PGV" ps        # postgres, n8n, api-lab y pg
 ## 2. Crear la tabla vectorial
 ```bash
 docker compose -f compose.yaml -f "$PGV" exec -T pgvector psql -U lab -d lab_rag \
-  < "Avance 2/Claudia_Barahona_Avance2/3_base-conocimiento/Claudia_Barahona_kb_vectorial.sql"
+  < "Avance 2/Grupo_Uno_Avance2/3_base-conocimiento/Grupo_Uno_kb_vectorial.sql"
 ```
 Debe responder `CREATE EXTENSION`, `CREATE TABLE` y luego dos consultas vacías (todavía no hay datos).
 
@@ -32,13 +32,13 @@ Las claves de Postgres y `X-API-Key` son del simulador del laboratorio. La de Ge
 **Alternativa sin clave de Google:** se puede usar el simulador del laboratorio. Para eso, crea `Gemini Lab (x-goog-api-key)` con el valor `lab-gemini-2026` y apunta los dos nodos de embedding a `http://api-lab:8080/gemini-sim/v1beta/models/gemini-embedding-lab:embedContent`. Como el simulador no representa significado, en ese caso el umbral `UMBRAL_DISTANCIA` debe volver a 1,0.
 
 ## 4. Cargar la base de conocimiento
-1. En n8n: **Import from File** → `3_base-conocimiento/Claudia_Barahona_CargaBaseConocimiento.json`.
+1. En n8n: **Import from File** → `3_base-conocimiento/Grupo_Uno_CargaBaseConocimiento.json`.
 2. Abre los nodos `Generar embedding`, `Guardar en kb_reclamos_calbuco` y `Verificar carga`, y selecciona la credencial que corresponde en cada uno.
 3. Presiona **Execute workflow**. El nodo `Verificar carga` debe mostrar 8 filas (KB-01 a KB-08) con `dimensiones = 3072` y `modelo = gemini-embedding-001`.
 4. **Captura 1:** guarda la salida de `Verificar carga` como `3_base-conocimiento/evidencias/carga_kb.png`.
 
 ## 5. Importar y publicar el agente
-1. **Import from File** → `Claudia_Barahona_AgenteAvance2.json`.
+1. **Import from File** → `Grupo_Uno_AgenteAvance2.json`.
 2. Selecciona la credencial en estos nodos:
    - `3. Embedding del correo` → Gemini real (AI Studio)
    - `4. Buscar en base de conocimiento` → Postgres pgvector
@@ -49,8 +49,8 @@ Las claves de Postgres y `X-API-Key` son del simulador del laboratorio. La de Ge
 
 ## 6. Ejecutar la batería de 12 pruebas
 ```bash
-cd "Avance 2/Claudia_Barahona_Avance2"
-bash 2_agente-herramienta/Claudia_Barahona_ejecutar_pruebas.sh
+cd "Avance 2/Grupo_Uno_Avance2"
+bash 2_agente-herramienta/Grupo_Uno_ejecutar_pruebas.sh
 ```
 Cada respuesta queda en `2_agente-herramienta/evidencias/<ID>.json`, y el resumen en `00_resumen_pruebas.md`. **F5** debe correr después de **F1**, porque usa el mismo hilo; el script ya las ejecuta en ese orden.
 
@@ -66,4 +66,3 @@ Cada respuesta queda en `2_agente-herramienta/evidencias/<ID>.json`, y el resume
 ## 8. Cierre
 - Las capturas del punto 7 son opcionales: la evidencia principal ya está en las respuestas JSON de `2_agente-herramienta/evidencias/`.
 - No incluyas en la entrega `client_secret_*.json` ni el archivo `.env`.
-- Sube la carpeta a `ClauBCh/bootcamp-agentes-ia`, dentro de `avance-2`.

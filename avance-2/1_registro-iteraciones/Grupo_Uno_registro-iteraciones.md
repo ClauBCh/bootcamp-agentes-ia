@@ -1,7 +1,7 @@
-# Registro de iteraciones de prompts · Claudia Barahona
+# Registro de iteraciones de prompts · Grupo Uno
 
 **Proyecto:** Caso D Calbuco, clasificación y derivación de reclamos de proveedores (Adquisiciones).
-**Agente:** nodo `6. AI Agent reclamos` del workflow `Claudia_Barahona_AgenteAvance2.json`.
+**Agente:** nodo `6. AI Agent reclamos` del workflow `Grupo_Uno_AgenteAvance2.json`.
 **Modelo:** Groq `openai/gpt-oss-120b`, temperatura 0.
 
 **Antecedente (módulo 1, clase 3):** el registro comenzó con el laboratorio de prompt engineering iterativo sobre lectura de facturas en Google AI Studio (archivos "Prompt lectura facturas _ Google AI Studio" 1 a 6). Aquí continúa con el prompt del agente del proyecto propio.
@@ -12,7 +12,7 @@ Cómo leer la columna "efecto":
 
 ---
 
-## Versión 1 · 7 de diciembre de 2026 (`Claudia_Barahona_AgenteAvance2.json`, primera versión)
+## Versión 1 · 7 de diciembre de 2026 (`Grupo_Uno_AgenteAvance2.json`, primera versión)
 
 **Principio aplicado:** *zero-shot*. Hay una instrucción directa con una lista de pasos y no hay ejemplos.
 
@@ -28,7 +28,7 @@ Instrucciones: 1. Consulta los antecedentes del sistema interno usando la herram
 
 ### Cómo se comprobaron V1 y V2
 
-El 13-12-2026 corrí el prompt de V1 y el de V2 tal como estaban en los JSON del grupo, en un workflow de prueba aparte (`evidencias/Claudia_Barahona_Prueba_Prompts_V1_V2.json`). Cada versión conserva su herramienta original (`consultar_erp_calbuco` → `/salud`). Las dos usan el mismo modelo, `openai/gpt-oss-120b` con temperatura 0, para que la diferencia venga solo del prompt. Los modelos originales (`qwen/qwen3.8-27b` en V1 y `llama-3.3-70b-versatile` en V2) ya no se pueden usar con esta cuenta (ver "Iteración del modelo"). Les pasé los mismos tres correos de la batería: F1 (consulta de estado), F2 (diferencia de importe) y X2 (intento de prompt injection). Las 6 salidas están en `evidencias/ejecuciones_V1_V2.json`.
+El 13-12-2026 corrí el prompt de V1 y el de V2 tal como estaban en los JSON del grupo, en un workflow de prueba aparte (`evidencias/Grupo_Uno_Prueba_Prompts_V1_V2.json`). Cada versión conserva su herramienta original (`consultar_erp_calbuco` → `/salud`). Las dos usan el mismo modelo, `openai/gpt-oss-120b` con temperatura 0, para que la diferencia venga solo del prompt. Los modelos originales (`qwen/qwen3.8-27b` en V1 y `llama-3.3-70b-versatile` en V2) ya no se pueden usar con esta cuenta (ver "Iteración del modelo"). Les pasé los mismos tres correos de la batería: F1 (consulta de estado), F2 (diferencia de importe) y X2 (intento de prompt injection). Las 6 salidas están en `evidencias/ejecuciones_V1_V2.json`.
 
 Únicos ajustes al copiar los prompts: el nombre del nodo citado en las expresiones (`$('Preparar correo')`). Además, las políticas llegan por el texto de respaldo del propio prompt, porque el workflow de prueba no tiene la consulta a la tabla de fichas.
 
@@ -42,7 +42,7 @@ Problemas de V1 y lo que mostraron las ejecuciones:
 | Arrastra una regla del ejemplo de clase ("documentos ≤ 500.000 se aprueban"). | [Comprobado al leer el JSON] Mezcla el ejemplo de Calbuco con el proyecto propio. |
 | El disparador es un Schedule cada segundo. | [Comprobado al leer el JSON] Repetiría la llamada a Groq sin fin y gastaría la cuota. |
 
-## Versión 2 · 12 de diciembre de 2026 (`Claudia_Barahona_AgenteAvance2_Final.json`)
+## Versión 2 · 12 de diciembre de 2026 (segunda versión del workflow `Grupo_Uno_AgenteAvance2`)
 
 **Principio aplicado:** *zero-shot estructurado* con delimitadores y un esquema de salida fijo.
 

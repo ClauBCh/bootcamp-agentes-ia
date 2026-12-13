@@ -17,7 +17,7 @@ Son 8 fragmentos escritos a partir de los 4 documentos de la base de conocimient
 El texto completo de cada fragmento está en el nodo `Documentos KB (Caso D)` del workflow de carga.
 
 ## Cómo se generaron los vectores
-`Claudia_Barahona_CargaBaseConocimiento.json` toma cada fragmento y sigue estos pasos:
+`Grupo_Uno_CargaBaseConocimiento.json` toma cada fragmento y sigue estos pasos:
 1. Llama de verdad a `POST https://generativelanguage.googleapis.com/v1beta/models/gemini-embedding-001:embedContent`, la API de Gemini, con `taskType: RETRIEVAL_DOCUMENT` y el título del fragmento. La clave propia está guardada en una credencial Header Auth de n8n y no aparece en el JSON.
 2. Comprueba que la respuesta traiga 3072 valores, la dimensión por defecto de `gemini-embedding-001`.
 3. Guarda el fragmento con su vector y el nombre del modelo en `kb_reclamos_calbuco`, en el pgvector del laboratorio (base `lab_rag`).
@@ -27,8 +27,8 @@ Ningún vector se escribió a mano. Los correos se convierten en vector con el m
 **Historia:** la primera carga del 13-12-2026 (madrugada) se hizo con el simulador del laboratorio (`gemini-embedding-lab`). Después se cambió a la API real y se recargaron los 8 vectores; la carga reemplaza las filas por código (`ON CONFLICT`). Mezclar vectores de los dos modelos no tendría sentido, porque no son comparables entre sí.
 
 Archivos:
-- `Claudia_Barahona_kb_vectorial.sql`: `CREATE EXTENSION vector` y `CREATE TABLE kb_reclamos_calbuco (... embedding vector(3072))`.
-- `Claudia_Barahona_consulta_similitud.sql`: la consulta que usa el agente, más un control.
+- `Grupo_Uno_kb_vectorial.sql`: `CREATE EXTENSION vector` y `CREATE TABLE kb_reclamos_calbuco (... embedding vector(3072))`.
+- `Grupo_Uno_consulta_similitud.sql`: la consulta que usa el agente, más un control.
 - `evidencias/01_creacion_tabla_pgvector.png`: creación real de la extensión y la tabla.
 - `evidencias/02_carga_kb_8_vectores.jpg` y `02_carga_kb_salida.txt`: primera carga, con el simulador.
 - `evidencias/03_carga_kb_gemini_real_salida.txt`: carga actual, ejecución 271 del 13-12-2026. Tiene 8 filas (KB-01 a KB-08) de 3072 dimensiones, todas con `modelo = gemini-embedding-001`.
@@ -44,7 +44,7 @@ La respuesta del webhook trae los fragmentos usados y la distancia mínima en `e
 
 ## Mecanismo verificado frente a pertinencia del resultado
 - **Mecanismo [Comprobado]:** la consulta de similitud corre, devuelve 3 filas ordenadas por distancia y su texto llega dentro del prompt que recibe el modelo. La evidencia está en el panel de ejecución y en `evidencia.kb_recuperados` de cada respuesta.
-  - Control de consistencia: si se busca con el vector de un fragmento ya guardado, ese mismo fragmento vuelve primero con distancia 0. Es la segunda consulta de `Claudia_Barahona_consulta_similitud.sql`.
+  - Control de consistencia: si se busca con el vector de un fragmento ya guardado, ese mismo fragmento vuelve primero con distancia 0. Es la segunda consulta de `Grupo_Uno_consulta_similitud.sql`.
 - **Pertinencia con el simulador [Comprobado que no se puede demostrar]:** el simulador genera vectores deterministas a partir de un hash del texto, no de su significado. En la primera batería, todas las distancias mínimas quedaron entre 0,967 y 0,997, cerca de 1,0, que indica que no hay relación. El orden de los fragmentos no reflejaba el tema del correo.
 - **Pertinencia con embeddings reales [Comprobado, con alcance limitado]:** en la batería con `gemini-embedding-001` (`2_agente-herramienta/evidencias/00_resumen_pruebas.md`) se observó lo siguiente:
   - Los 10 correos que son reclamos quedan a una distancia mínima de entre 0,306 y 0,356. La publicidad queda a 0,394. El modelo sí distingue un correo del dominio de uno ajeno.
