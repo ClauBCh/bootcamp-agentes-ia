@@ -38,3 +38,13 @@ Las filas de estas pruebas se borran antes de ejecutar el registro oficial de pr
 - **Qué pasó:** el archivo `Grupo_Uno_AgenteFinal.json` tenía 41 nodos y ninguno de Gmail, aunque en n8n el agente ya recibía y respondía correos.
 - **Diagnóstico:** los nodos de Gmail se agregaron en el editor de n8n después de exportar. El workflow publicado (`q3HOshrrOfqgnjEx`) tenía 47 nodos.
 - **Decisión:** se exportó de nuevo desde n8n. Entran 6 nodos: `Gmail Trigger (reclamos)`, `G0. Gmail → formato del webhook`, `1F. IF Entró por webhook`, `13A. IF Entró por Gmail`, `13C. IF Hay respuesta para el proveedor` y `13G. Responder por Gmail (mismo hilo)`. También cambian los parámetros de 7 nodos existentes (webhook, parámetros, duplicado, datos mínimos, monto y la nota). Las credenciales quedan solo por nombre (`Gmail Calbuco (prueba)`), sin ID ni claves; se revisó que el archivo no contenga claves. El `errorWorkflow` sigue asignado. La versión anterior quedó en `Avance 3/respaldos/`, fuera de la carpeta de entrega.
+
+## 13-12-2026 (noche) · Seguridad y registro oficial de pruebas
+
+### 6. El webhook aceptaba llamadas de cualquiera
+- **Qué pasó:** el webhook `/webhook/calbuco-reclamos-final` no pedía autenticación, y `MODO_PRUEBAS` seguía en `true`.
+- **Decisión:** el webhook exige la cabecera `X-Webhook-Token` (credencial *Token webhook Calbuco*, tipo Header Auth; el valor está solo en n8n y en el `.env`, que no se sube). `MODO_PRUEBAS` quedó en `false`. Prueba PS-01: sin token y con token incorrecto, respuesta 403 y ninguna ejecución.
+
+### 7. Registro oficial de pruebas
+- **Qué se hizo:** se escribieron los resultados esperados en `pruebas/Grupo_Uno_bateria_final.json` antes de ejecutar, y se corrieron 5 funcionales (PF-01 a PF-05, con PF-04 como caso límite y PF-05 como duplicado), 3 de error de las tres categorías (PE-01 de datos, PE-02 transitoria, PE-03 de decisión del negocio) y una de seguridad (PS-01), con 25 segundos entre pruebas.
+- **Resultado:** 9 de 9 coinciden (ejecuciones 405 a 446 del agente y 453 del Error Workflow). Cada prueba usó un `message_id` y un `thread_id` nuevos (sufijo `-202612132222`), así no se mezclaron con las filas de pruebas anteriores. El registro está en Google Sheets.
