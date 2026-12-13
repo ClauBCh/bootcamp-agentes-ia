@@ -91,6 +91,24 @@
               "name": "UMBRAL_DISTANCIA",
               "value": 0.38,
               "type": "number"
+            },
+            {
+              "id": "ad688081-d787-4b67-ae22-8236893a86f7",
+              "name": "SF01_ID",
+              "value": "PEGAR_AQUI_ID_DE_Grupo_Uno_SF01_ErroresHTTP",
+              "type": "string"
+            },
+            {
+              "id": "fd2dff3f-7bbe-439b-9e24-280ae667726e",
+              "name": "SF02_ID",
+              "value": "PEGAR_AQUI_ID_DE_Grupo_Uno_SF02_Notificaciones",
+              "type": "string"
+            },
+            {
+              "id": "9bb398ab-6371-4db6-863c-b29d6b253667",
+              "name": "SF03_ID",
+              "value": "PEGAR_AQUI_ID_DE_Grupo_Uno_SF03_Persistencia",
+              "type": "string"
             }
           ]
         },
@@ -346,7 +364,7 @@
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
       "position": [
-        2100,
+        2540,
         -80
       ]
     },
@@ -380,7 +398,7 @@
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
       "position": [
-        2320,
+        2760,
         -160
       ]
     },
@@ -485,6 +503,15 @@
                 "operation": "false",
                 "singleValue": true
               }
+            },
+            {
+              "id": "d967a60d-62ff-47d3-881d-75a8145100d6",
+              "leftValue": "={{ $json.sf01_accion ?? 'continuar' }}",
+              "rightValue": "continuar",
+              "operator": {
+                "type": "string",
+                "operation": "notEquals"
+              }
             }
           ],
           "combinator": "or"
@@ -496,7 +523,7 @@
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
       "position": [
-        2540,
+        2980,
         -240
       ]
     },
@@ -525,7 +552,7 @@
             {
               "id": "7713e0f7-1914-41b8-a925-e6737a666c2d",
               "name": "motivo_derivacion",
-              "value": "={{ [\n  $json.monto_reclamado > $json.UMBRAL_MONTO ? 'Regla de negocio: monto ' + $json.monto_reclamado + ' supera ' + $json.UMBRAL_MONTO : null,\n  $json.categoria === 'diferencia_importe' ? 'Regla de negocio: diferencia de importe (decide Finanzas)' : null,\n  $json.categoria === 'ajuste_compensacion' ? 'Regla de negocio: solicitud de ajuste o compensación (decide Finanzas)' : null,\n  $json.categoria === 'multiples_asuntos' ? 'Regla de negocio: varios asuntos en un correo (separar y priorizar)' : null,\n  $json.categoria === 'respuesta_anterior' ? 'Regla de negocio: reclamo sobre respuesta anterior (revisar historial)' : null,\n  $json.distancia_min > $json.UMBRAL_DISTANCIA ? 'Confianza de búsqueda: distancia ' + $json.distancia_min + ' supera umbral ' + $json.UMBRAL_DISTANCIA : null,\n  $json.proveedor_estado_erp === 'suspendido' ? 'Regla de negocio: proveedor suspendido en el ERP' : null,\n  $json.proveedor_estado_erp === 'no_encontrado' ? 'Identificación dudosa: el código de proveedor no existe en el ERP' : null,\n  $json.erp_ok === false ? 'El ERP no respondió: no se inventa el estado (protocolo, falla del ERP)' : null,\n  $json.parse_ok === false ? 'Salida del modelo no válida' : null\n].filter(Boolean).join(' | ') }}",
+              "value": "={{ [\n  $json.monto_reclamado > $json.UMBRAL_MONTO ? 'Regla de negocio: monto ' + $json.monto_reclamado + ' supera ' + $json.UMBRAL_MONTO : null,\n  $json.categoria === 'diferencia_importe' ? 'Regla de negocio: diferencia de importe (decide Finanzas)' : null,\n  $json.categoria === 'ajuste_compensacion' ? 'Regla de negocio: solicitud de ajuste o compensación (decide Finanzas)' : null,\n  $json.categoria === 'multiples_asuntos' ? 'Regla de negocio: varios asuntos en un correo (separar y priorizar)' : null,\n  $json.categoria === 'respuesta_anterior' ? 'Regla de negocio: reclamo sobre respuesta anterior (revisar historial)' : null,\n  $json.distancia_min > $json.UMBRAL_DISTANCIA ? 'Confianza de búsqueda: distancia ' + $json.distancia_min + ' supera umbral ' + $json.UMBRAL_DISTANCIA : null,\n  $json.proveedor_estado_erp === 'suspendido' ? 'Regla de negocio: proveedor suspendido en el ERP' : null,\n  $json.proveedor_estado_erp === 'no_encontrado' ? 'Identificación dudosa: el código de proveedor no existe en el ERP' : null,\n  $json.sf01_accion && $json.sf01_accion !== 'continuar' ? 'SF-01 (' + $json.sf01_categoria + '): ' + $json.sf01_motivo : ($json.erp_ok === false ? 'El ERP no respondió: no se inventa el estado (protocolo, falla del ERP)' : null),\n  $json.parse_ok === false ? 'Salida del modelo no válida' : null\n].filter(Boolean).join(' | ') }}",
               "type": "string"
             },
             {
@@ -544,7 +571,7 @@
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.4,
       "position": [
-        2760,
+        3200,
         -320
       ]
     },
@@ -592,7 +619,7 @@
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.4,
       "position": [
-        2760,
+        3200,
         -160
       ]
     },
@@ -640,7 +667,7 @@
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.4,
       "position": [
-        2540,
+        2980,
         -40
       ]
     },
@@ -682,7 +709,7 @@
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.4,
       "position": [
-        2320,
+        2760,
         80
       ]
     },
@@ -749,7 +776,7 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        3000,
+        3440,
         -120
       ]
     },
@@ -764,8 +791,425 @@
       "type": "n8n-nodes-base.respondToWebhook",
       "typeVersion": 1.1,
       "position": [
-        3220,
+        4320,
         -120
+      ]
+    },
+    {
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "={{ $('0. Parámetros').first().json.SF01_ID }}"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "reclamo_id": "={{ $json.message_id }}",
+            "servicio": "ERP · maestro de proveedores",
+            "codigo_http": "={{ (() => { const j = $json; if (j.proveedor_estado_erp === 'no_encontrado') return 404; if (j.erp_ok !== false) return 200; const m = JSON.stringify(j.herramienta_evidencia || []).match(/\\b(400|401|403|429|500|502|503|504)\\b/); return m ? Number(m[1]) : 503; })() }}",
+            "intento": "={{ 3 }}",
+            "mensaje_error": "={{ ($json.herramienta_evidencia || []).map(h => h.observacion).join(' ').slice(0, 300) }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "reclamo_id",
+              "displayName": "reclamo_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "any",
+              "removed": false
+            },
+            {
+              "id": "servicio",
+              "displayName": "servicio",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "any",
+              "removed": false
+            },
+            {
+              "id": "codigo_http",
+              "displayName": "codigo_http",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "any",
+              "removed": false
+            },
+            {
+              "id": "intento",
+              "displayName": "intento",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "any",
+              "removed": false
+            },
+            {
+              "id": "mensaje_error",
+              "displayName": "mensaje_error",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "any",
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {
+          "waitForSubWorkflow": true
+        }
+      },
+      "id": "5db742f1-2244-4d97-8ea9-6ddded793c26",
+      "name": "7B. SF-01 · Manejo de errores HTTP",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [
+        2100,
+        -80
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Une la decisión de SF-01 con la salida validada del agente\nconst a = $('7. Validar salida del agente').first().json;\nconst s = $json;\nreturn [{ json: { ...a, codigo_http_erp: s.codigo_http, sf01_accion: s.accion, sf01_estado: s.estado_resultante, sf01_motivo: s.motivo_registrado, sf01_categoria: s.categoria_falla } }];"
+      },
+      "id": "ddca6283-e92c-466b-8ab5-24103812f655",
+      "name": "7C. Aplicar resultado SF-01",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2320,
+        -80
+      ]
+    },
+    {
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "={{ $('0. Parámetros').first().json.SF03_ID }}"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "correo_id": "={{ $('12. Armar respuesta').first().json.respuesta.message_id }}",
+            "thread_id": "={{ $('12. Armar respuesta').first().json.respuesta.thread_id }}",
+            "remitente": "={{ $('1. Normalizar correo').first().json.remitente }}",
+            "asunto": "={{ $('1. Normalizar correo').first().json.asunto }}",
+            "fecha_recepcion": "={{ $('1. Normalizar correo').first().json.fecha_recepcion }}",
+            "proveedor_id": "={{ $('12. Armar respuesta').first().json.respuesta.proveedor }}",
+            "folios": "={{ $('12. Armar respuesta').first().json.respuesta.folios ?? [] }}",
+            "categoria": "={{ $('12. Armar respuesta').first().json.respuesta.categoria }}",
+            "monto": "={{ $('12. Armar respuesta').first().json.respuesta.monto_reclamado }}",
+            "proveedor_estado_erp": "={{ $('12. Armar respuesta').first().json.respuesta.evidencia?.proveedor_estado_erp }}",
+            "distancia_min": "={{ $('12. Armar respuesta').first().json.respuesta.evidencia?.distancia_min }}",
+            "estado": "={{ $('12. Armar respuesta').first().json.respuesta.estado }}",
+            "decision": "={{ $('12. Armar respuesta').first().json.respuesta.decision }}",
+            "area_responsable": "={{ $('12. Armar respuesta').first().json.respuesta.area_responsable }}",
+            "motivo_derivacion": "={{ $('12. Armar respuesta').first().json.respuesta.motivo_derivacion }}",
+            "resumen": "={{ $('12. Armar respuesta').first().json.respuesta.resumen }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "correo_id",
+              "displayName": "correo_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "any",
+              "removed": false
+            },
+            {
+              "id": "thread_id",
+              "displayName": "thread_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "any",
+              "removed": false
+            },
+            {
+              "id": "remitente",
+              "displayName": "remitente",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "any",
+              "removed": false
+            },
+            {
+              "id": "asunto",
+              "displayName": "asunto",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "any",
+              "removed": false
+            },
+            {
+              "id": "fecha_recepcion",
+              "displayName": "fecha_recepcion",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "any",
+              "removed": false
+            },
+            {
+              "id": "proveedor_id",
+              "displayName": "proveedor_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "any",
+              "removed": false
+            },
+            {
+              "id": "folios",
+              "displayName": "folios",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "any",
+              "removed": false
+            },
+            {
+              "id": "categoria",
+              "displayName": "categoria",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "any",
+              "removed": false
+            },
+            {
+              "id": "monto",
+              "displayName": "monto",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "any",
+              "removed": false
+            },
+            {
+              "id": "proveedor_estado_erp",
+              "displayName": "proveedor_estado_erp",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "any",
+              "removed": false
+            },
+            {
+              "id": "distancia_min",
+              "displayName": "distancia_min",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "any",
+              "removed": false
+            },
+            {
+              "id": "estado",
+              "displayName": "estado",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "any",
+              "removed": false
+            },
+            {
+              "id": "decision",
+              "displayName": "decision",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "any",
+              "removed": false
+            },
+            {
+              "id": "area_responsable",
+              "displayName": "area_responsable",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "any",
+              "removed": false
+            },
+            {
+              "id": "motivo_derivacion",
+              "displayName": "motivo_derivacion",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "any",
+              "removed": false
+            },
+            {
+              "id": "resumen",
+              "displayName": "resumen",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "any",
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {
+          "waitForSubWorkflow": true
+        }
+      },
+      "id": "db77caf3-e631-428e-b0ce-9f7948e56625",
+      "name": "12B. SF-03 · Persistencia",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [
+        3660,
+        -120
+      ]
+    },
+    {
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "={{ $('0. Parámetros').first().json.SF02_ID }}"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "destinatario": "={{ ($('7C. Aplicar resultado SF-01').isExecuted && $('7C. Aplicar resultado SF-01').first().json.sf01_accion === 'escalar_ti') ? 'ti@calbuco.cl' : $('1. Normalizar correo').first().json.remitente }}",
+            "tipo_alerta": "={{ (() => { const r = $('12. Armar respuesta').first().json.respuesta; const s = $('7C. Aplicar resultado SF-01').isExecuted ? $('7C. Aplicar resultado SF-01').first().json.sf01_accion : 'continuar'; if (s === 'escalar_ti') return 'alerta_ti'; if (['SOLICITAR_ANTECEDENTES','SOLICITAR_COPIA_LEGIBLE'].includes(r.decision)) return 'solicitud_datos'; if (r.decision === 'DESCARTAR') return 'fuera_de_alcance'; return 'derivacion_area'; })() }}",
+            "asunto": "={{ (($('7C. Aplicar resultado SF-01').isExecuted && $('7C. Aplicar resultado SF-01').first().json.sf01_accion === 'escalar_ti') ? '[Alerta TI] ' : 'Re: ') + ($('1. Normalizar correo').first().json.asunto || 'Su reclamo') + ' · caso ' + $('12. Armar respuesta').first().json.respuesta.message_id }}",
+            "cuerpo": "={{ ($('7C. Aplicar resultado SF-01').isExecuted && $('7C. Aplicar resultado SF-01').first().json.sf01_accion === 'escalar_ti') ? 'SF-01: ' + $('7C. Aplicar resultado SF-01').first().json.sf01_motivo : ($('12. Armar respuesta').first().json.respuesta.respuesta_proveedor || 'Hemos recibido su mensaje.') }}",
+            "thread_id": "={{ $('12. Armar respuesta').first().json.respuesta.thread_id }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "destinatario",
+              "displayName": "destinatario",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "any",
+              "removed": false
+            },
+            {
+              "id": "tipo_alerta",
+              "displayName": "tipo_alerta",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "any",
+              "removed": false
+            },
+            {
+              "id": "asunto",
+              "displayName": "asunto",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "any",
+              "removed": false
+            },
+            {
+              "id": "cuerpo",
+              "displayName": "cuerpo",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "any",
+              "removed": false
+            },
+            {
+              "id": "thread_id",
+              "displayName": "thread_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "any",
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {
+          "waitForSubWorkflow": true
+        }
+      },
+      "id": "d73b78c9-ddbc-46fa-977e-d9b6b1b70e1a",
+      "name": "12C. SF-02 · Notificación",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [
+        3880,
+        -120
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Respuesta final con la evidencia de cada subworkflow\nconst r = $('12. Armar respuesta').first().json.respuesta;\nconst sf01 = $('7C. Aplicar resultado SF-01').isExecuted ? (({ codigo_http_erp, sf01_accion, sf01_estado, sf01_motivo, sf01_categoria }) => ({ codigo_http: codigo_http_erp, accion: sf01_accion, estado_resultante: sf01_estado, motivo_registrado: sf01_motivo, categoria_falla: sf01_categoria }))($('7C. Aplicar resultado SF-01').first().json) : { accion: 'no_aplica', motivo_registrado: 'el correo no llegó a la consulta del ERP' };\nconst sf03 = $('12B. SF-03 · Persistencia').first().json;\nconst sf02 = $json;\nreturn [{ json: { respuesta: { ...r, subworkflows: { sf01_errores_http: sf01, sf03_persistencia: sf03, sf02_notificacion: sf02 } } } }];"
+      },
+      "id": "cf16201d-a76f-4b2f-b76c-19756f50f0c2",
+      "name": "12D. Unir resultados de los subworkflows",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        4100,
+        -120
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Avance 2 · Grupo Uno · subworkflows\n- **7B → SF-01** clasifica la respuesta del ERP (contrato: reclamo_id, servicio, codigo_http, intento, mensaje_error → accion, estado_resultante, motivo_registrado). Su acción es una condición más del IF 10.\n- **12B → SF-03** guarda el caso en `reclamos` (UPSERT por id del correo).\n- **12C → SF-02** arma la notificación (modo simulado en el Avance 2).\nAntes de usar: pegar en **0. Parámetros** los ID de los tres subworkflows y publicarlos primero.",
+        "height": 220,
+        "width": 700
+      },
+      "id": "5b30c292-f3f7-4fa9-9caf-990cd09bfe72",
+      "name": "Nota",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -40,
+        -560
       ]
     }
   ],
@@ -924,7 +1368,7 @@
       "main": [
         [
           {
-            "node": "8. IF ¿Es reclamo?",
+            "node": "7B. SF-01 · Manejo de errores HTTP",
             "type": "main",
             "index": 0
           }
@@ -1044,6 +1488,61 @@
       "main": [
         [
           {
+            "node": "12B. SF-03 · Persistencia",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "7B. SF-01 · Manejo de errores HTTP": {
+      "main": [
+        [
+          {
+            "node": "7C. Aplicar resultado SF-01",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "7C. Aplicar resultado SF-01": {
+      "main": [
+        [
+          {
+            "node": "8. IF ¿Es reclamo?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "12B. SF-03 · Persistencia": {
+      "main": [
+        [
+          {
+            "node": "12C. SF-02 · Notificación",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "12C. SF-02 · Notificación": {
+      "main": [
+        [
+          {
+            "node": "12D. Unir resultados de los subworkflows",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "12D. Unir resultados de los subworkflows": {
+      "main": [
+        [
+          {
             "node": "13. Responder al webhook",
             "type": "main",
             "index": 0
@@ -1054,7 +1553,8 @@
   },
   "active": false,
   "settings": {
-    "executionOrder": "v1"
+    "executionOrder": "v1",
+    "callerPolicy": "workflowsFromSameOwner"
   },
   "pinData": {},
   "meta": {

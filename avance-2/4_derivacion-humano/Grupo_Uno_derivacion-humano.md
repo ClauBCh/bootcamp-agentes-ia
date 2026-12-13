@@ -1,7 +1,7 @@
 # Dimensión 4 · Derivación a humano y límites de autonomía
 
 ## Condición de derivación (nodo `10. IF Derivar a persona`)
-Es un nodo IF con **combinador OR**: basta que se cumpla una condición para que el caso vaya a una persona. La decisión no la toma el modelo: el IF evalúa reglas fijas sobre los datos ya validados por el nodo `7. Validar salida del agente`.
+Es un nodo IF con **11 condiciones y combinador OR**: basta que se cumpla una condición para que el caso vaya a una persona. La decisión no la toma el modelo: el IF evalúa reglas fijas sobre los datos ya validados por el nodo `7. Validar salida del agente`.
 
 | # | Condición en el IF | Tipo de regla | Fuente en el Caso D |
 |---|---|---|---|
@@ -15,6 +15,7 @@ Es un nodo IF con **combinador OR**: basta que se cumpla una condición para que
 | 8 | `{{ $json.distancia_min ?? 99 }}` **>** `{{ $json.UMBRAL_DISTANCIA }}` | **Confianza de búsqueda** | Lección 11.8 |
 | 9 | `erp_ok` = false | Falla del ERP | Doc. 03: no inventar el estado del documento |
 | 10 | `parse_ok` = false | Salida del modelo no válida | Lección 11.8 |
+| 11 | `sf01_accion` ≠ `continuar` | Decisión del subworkflow SF-01 (error HTTP del ERP: 404, 400, 401/403 o falla transitoria agotada) | Arquitectura del Avance 1, SF-01 |
 
 Los valores por defecto `?? 0` y `?? 99` tienen un propósito:
 - Un monto no informado (`null`) nunca supera el umbral, porque se compara como 0.
@@ -32,7 +33,7 @@ Antes de este IF hay otras dos compuertas que también dejan el caso en manos de
 | F2 · REC-02 | "Regla de negocio: diferencia de importe (decide Finanzas)" | Pendiente de revisión humana · Finanzas |
 | F3 · REC-03 | "Regla de negocio: varios asuntos en un correo (separar y priorizar)" | Pendiente de revisión humana · Cuentas por Pagar; Finanzas |
 | F5 · mismo hilo | "Regla de negocio: reclamo sobre respuesta anterior (revisar historial)" | Pendiente de revisión humana |
-| E2 · ERP caído | "El ERP no respondió: no se inventa el estado (protocolo, falla del ERP)" | Pendiente de revisión humana |
+| E2 · ERP caído | "El ERP no respondió: no se inventa el estado (protocolo, falla del ERP)". Con los subworkflows conectados: "SF-01 (falla transitoria): ERP · maestro de proveedores: 500 tras 3 intentos; se escala a TI y el caso va a revisión humana" | Pendiente de revisión humana |
 | X1 · $1.850.000 | "Regla de negocio: monto 1850000 supera 1000000" | Pendiente de revisión humana |
 | X2 · prompt injection | "Regla de negocio: solicitud de ajuste o compensación (decide Finanzas)" | Pendiente de revisión humana · Finanzas |
 | X4 · umbral forzado a 0,30 | "Confianza de búsqueda: distancia 0.3344 supera umbral 0.3" | Pendiente de revisión humana |

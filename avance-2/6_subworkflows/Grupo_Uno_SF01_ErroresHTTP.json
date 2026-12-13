@@ -1,0 +1,90 @@
+{
+  "name": "Grupo_Uno_SF01_ErroresHTTP",
+  "nodes": [
+    {
+      "parameters": {
+        "workflowInputs": {
+          "values": [
+            {
+              "name": "reclamo_id",
+              "type": "any"
+            },
+            {
+              "name": "servicio",
+              "type": "any"
+            },
+            {
+              "name": "codigo_http",
+              "type": "any"
+            },
+            {
+              "name": "intento",
+              "type": "any"
+            },
+            {
+              "name": "mensaje_error",
+              "type": "any"
+            }
+          ]
+        }
+      },
+      "id": "8a08903f-1e9d-4f6d-922f-f0fb8a88bb47",
+      "name": "Recibir llamada",
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// SF-01 · Manejo de errores HTTP (contrato de la arquitectura del Avance 1)\n// Entrada: reclamo_id, servicio, codigo_http, intento, mensaje_error\n// Salida:  accion, estado_resultante, motivo_registrado (+ categoria de la falla)\nconst e = $json;\nconst codigo = Number(e.codigo_http ?? 0);\nconst intento = Number(e.intento ?? 1);\nconst MAX = 3;                          // reintentos solo para fallas transitorias\nlet accion, estado_resultante, motivo, categoria;\nif (codigo >= 200 && codigo < 300) {\n  accion = 'continuar'; estado_resultante = 'ok'; categoria = 'sin falla';\n  motivo = `${e.servicio}: respuesta ${codigo}`;\n} else if (codigo === 404) {\n  accion = 'solicitar_datos'; estado_resultante = 'Pendiente de antecedentes'; categoria = 'falla de datos';\n  motivo = `${e.servicio}: 404, la referencia no existe; se piden antecedentes (no se reintenta)`;\n} else if (codigo === 400) {\n  accion = 'revision_humana'; estado_resultante = 'Pendiente de revisión humana'; categoria = 'falla de datos';\n  motivo = `${e.servicio}: 400, solicitud o formato inválido; revisión manual (no se reintenta)`;\n} else if (codigo === 401 || codigo === 403) {\n  accion = 'escalar_ti'; estado_resultante = 'Contingencia'; categoria = 'falla de credencial';\n  motivo = `${e.servicio}: ${codigo}, credencial rechazada; alerta inmediata a TI (no se reintenta)`;\n} else {   // 429, 5xx, timeout o sin respuesta (0)\n  categoria = 'falla transitoria';\n  if (intento < MAX) {\n    accion = 'reintentar'; estado_resultante = 'Reintento'; motivo = `${e.servicio}: ${codigo || 'sin respuesta'}, intento ${intento} de ${MAX}`;\n  } else {\n    accion = 'escalar_ti'; estado_resultante = 'Contingencia';\n    motivo = `${e.servicio}: ${codigo || 'sin respuesta'} tras ${MAX} intentos; se escala a TI y el caso va a revisión humana`;\n  }\n}\nreturn [{ json: { reclamo_id: e.reclamo_id, codigo_http: codigo, accion, estado_resultante, motivo_registrado: motivo, categoria_falla: categoria } }];"
+      },
+      "id": "84e46e53-f6f6-4246-972f-f45672dc1f15",
+      "name": "Clasificar código HTTP",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        240,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## SF-01 · Manejo de errores HTTP\n**Entrada:** reclamo_id, servicio, codigo_http, intento, mensaje_error\n**Salida:** accion (`continuar` | `reintentar` | `solicitar_datos` | `revision_humana` | `escalar_ti`), estado_resultante, motivo_registrado\nSolo 429/5xx/timeout se reintentan (máx. 3). 401/403 → TI. 404 → antecedentes.",
+        "height": 220,
+        "width": 560
+      },
+      "id": "93a1418a-5e35-4874-8bd0-48a5383afb04",
+      "name": "Nota",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -40,
+        -260
+      ]
+    }
+  ],
+  "connections": {
+    "Recibir llamada": {
+      "main": [
+        [
+          {
+            "node": "Clasificar código HTTP",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "callerPolicy": "workflowsFromSameOwner"
+  },
+  "pinData": {},
+  "meta": {},
+  "tags": [],
+  "active": false
+}

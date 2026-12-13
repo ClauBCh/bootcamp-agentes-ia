@@ -37,6 +37,16 @@ Las claves de Postgres y `X-API-Key` son del simulador del laboratorio. La de Ge
 3. Presiona **Execute workflow**. El nodo `Verificar carga` debe mostrar 8 filas (KB-01 a KB-08) con `dimensiones = 3072` y `modelo = gemini-embedding-001`.
 4. **Captura 1:** guarda la salida de `Verificar carga` como `3_base-conocimiento/evidencias/carga_kb.png`.
 
+## 4b. Crear la tabla de reclamos e importar los subworkflows
+1. Crear la tabla que usa SF-03:
+```bash
+docker compose -f compose.yaml -f "$PGV" exec -T pgvector psql -U lab -d lab_rag \
+  < "Avance 2/Grupo_Uno_Avance2/6_subworkflows/Grupo_Uno_tabla_reclamos.sql"
+```
+2. En n8n, **Import from File** de los tres archivos de `6_subworkflows/`: `Grupo_Uno_SF01_ErroresHTTP.json`, `Grupo_Uno_SF02_Notificaciones.json` y `Grupo_Uno_SF03_Persistencia.json`.
+3. En SF-03, nodo `UPSERT en reclamos`, selecciona la credencial `Postgres pgvector (lab_rag)`.
+4. **Publica los tres** (n8n no deja llamar a un subworkflow sin publicar) y anota el ID de cada uno: es la parte de la URL que va después de `/workflow/`.
+
 ## 5. Importar y publicar el agente
 1. **Import from File** → `Grupo_Uno_AgenteAvance2.json`.
 2. Selecciona la credencial en estos nodos:
@@ -44,8 +54,9 @@ Las claves de Postgres y `X-API-Key` son del simulador del laboratorio. La de Ge
    - `4. Buscar en base de conocimiento` → Postgres pgvector
    - `Groq Chat Model` → Groq account
    - `consultar_proveedor_erp` → Lab API Key
-3. Guarda y luego **Publish** (o activa el interruptor *Active*).
-4. Prueba rápida: presiona **Execute workflow**. Usa el caso REC-01 que trae el nodo `Caso de prueba`. Si `Prueba manual` no queda conectado al webhook de respuesta, es normal: el resultado se ve en `12. Armar respuesta`.
+3. En el nodo `0. Parámetros`, pega los ID del paso 4b en `SF01_ID`, `SF02_ID` y `SF03_ID`.
+4. Guarda y luego **Publish** (o activa el interruptor *Active*).
+5. Prueba rápida: presiona **Execute workflow**. Usa el caso REC-01 que trae el nodo `Caso de prueba`. Si `Prueba manual` no queda conectado al webhook de respuesta, es normal: el resultado se ve en `12. Armar respuesta`.
 
 ## 6. Ejecutar la batería de 12 pruebas
 ```bash

@@ -1,0 +1,90 @@
+{
+  "name": "Grupo_Uno_SF02_Notificaciones",
+  "nodes": [
+    {
+      "parameters": {
+        "workflowInputs": {
+          "values": [
+            {
+              "name": "destinatario",
+              "type": "any"
+            },
+            {
+              "name": "tipo_alerta",
+              "type": "any"
+            },
+            {
+              "name": "asunto",
+              "type": "any"
+            },
+            {
+              "name": "cuerpo",
+              "type": "any"
+            },
+            {
+              "name": "thread_id",
+              "type": "any"
+            }
+          ]
+        }
+      },
+      "id": "9eeb6060-ffaa-4e8f-ad3d-95dcf1429193",
+      "name": "Recibir llamada",
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// SF-02 · Notificaciones y escalamiento (contrato de la arquitectura del Avance 1)\n// Entrada: destinatario, tipo_alerta, asunto, cuerpo, thread_id\n// Salida:  enviado, message_id, timestamp\n// Avance 2: el mensaje se arma y se valida, pero no se envía (modo simulado).\nconst e = $json;\nconst TIPOS = ['solicitud_datos', 'derivacion_area', 'alerta_ti', 'fuera_de_alcance'];\nconst tipo = TIPOS.includes(e.tipo_alerta) ? e.tipo_alerta : 'derivacion_area';\nconst firma = tipo === 'alerta_ti' ? '\\n\\nAlerta automática · Gestión de reclamos Calbuco' : '\\n\\nAdquisiciones · Distribuidora Calbuco';\nconst valido = /^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$/.test(String(e.destinatario ?? ''));\nreturn [{ json: {\n  enviado: false,\n  modo: 'simulado',\n  motivo_no_envio: valido ? 'Avance 2: el envío real por Gmail se activa en la siguiente etapa' : 'destinatario no válido',\n  message_id: 'SIM-' + Date.now(),\n  timestamp: new Date().toISOString(),\n  tipo_alerta: tipo,\n  thread_id: e.thread_id ?? null,\n  vista_previa: { para: e.destinatario, asunto: e.asunto, cuerpo: String(e.cuerpo ?? '') + firma },\n} }];"
+      },
+      "id": "dc4b67e1-bfb3-483e-ac01-5dfbb1e62dd9",
+      "name": "Preparar notificación",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        240,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## SF-02 · Notificaciones y escalamiento\n**Entrada:** destinatario, tipo_alerta (`solicitud_datos` | `derivacion_area` | `alerta_ti` | `fuera_de_alcance`), asunto, cuerpo, thread_id\n**Salida:** enviado, message_id, timestamp\nAvance 2: **modo simulado** (arma y valida el mensaje; no lo envía).",
+        "height": 220,
+        "width": 560
+      },
+      "id": "c590d53b-4de1-4200-b176-9a4ba6e3dba6",
+      "name": "Nota",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -40,
+        -260
+      ]
+    }
+  ],
+  "connections": {
+    "Recibir llamada": {
+      "main": [
+        [
+          {
+            "node": "Preparar notificación",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "callerPolicy": "workflowsFromSameOwner"
+  },
+  "pinData": {},
+  "meta": {},
+  "tags": [],
+  "active": false
+}

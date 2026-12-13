@@ -1,0 +1,192 @@
+{
+  "name": "Grupo_Uno_SF03_Persistencia",
+  "nodes": [
+    {
+      "parameters": {
+        "workflowInputs": {
+          "values": [
+            {
+              "name": "correo_id",
+              "type": "any"
+            },
+            {
+              "name": "thread_id",
+              "type": "any"
+            },
+            {
+              "name": "remitente",
+              "type": "any"
+            },
+            {
+              "name": "asunto",
+              "type": "any"
+            },
+            {
+              "name": "fecha_recepcion",
+              "type": "any"
+            },
+            {
+              "name": "proveedor_id",
+              "type": "any"
+            },
+            {
+              "name": "folios",
+              "type": "any"
+            },
+            {
+              "name": "categoria",
+              "type": "any"
+            },
+            {
+              "name": "monto",
+              "type": "any"
+            },
+            {
+              "name": "proveedor_estado_erp",
+              "type": "any"
+            },
+            {
+              "name": "distancia_min",
+              "type": "any"
+            },
+            {
+              "name": "estado",
+              "type": "any"
+            },
+            {
+              "name": "decision",
+              "type": "any"
+            },
+            {
+              "name": "area_responsable",
+              "type": "any"
+            },
+            {
+              "name": "motivo_derivacion",
+              "type": "any"
+            },
+            {
+              "name": "resumen",
+              "type": "any"
+            }
+          ]
+        }
+      },
+      "id": "e08477ff-d838-4034-8664-c29145d15b6d",
+      "name": "Recibir llamada",
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// SF-03 · Persistencia y trazabilidad: arma el registro para la tabla reclamos\nconst e = $json;\nconst parse = v => { if (typeof v === 'string') { try { return JSON.parse(v); } catch { return v; } } return v; };\nconst folios = parse(e.folios);\nconst monto = e.monto === null || e.monto === undefined || e.monto === '' ? null : Number(e.monto);\nreturn [{ json: { registro: JSON.stringify({\n  caso_id: e.correo_id, thread_id: e.thread_id ?? e.correo_id, remitente: e.remitente ?? 'desconocido',\n  asunto: e.asunto ?? null, fecha_recepcion: e.fecha_recepcion ?? new Date().toISOString(),\n  categoria: e.categoria ?? null, proveedor: e.proveedor_id ?? null,\n  folios: Array.isArray(folios) ? folios : (folios ? [String(folios)] : []),\n  monto_reclamado: monto && monto > 0 ? monto : null,        // null si no se informa; nunca 0\n  proveedor_estado_erp: e.proveedor_estado_erp ?? null,\n  distancia_min: e.distancia_min === '' ? null : (e.distancia_min ?? null),\n  estado: e.estado, decision: e.decision, area_responsable: e.area_responsable ?? null,\n  requiere_revision_humana: !['ASIGNACION_AUTOMATICA', 'DESCARTAR'].includes(e.decision),\n  motivo_derivacion: e.motivo_derivacion ?? null, resumen: e.resumen ?? null,\n}) } }];"
+      },
+      "id": "60e6a74a-3a5f-4f4a-9636-750e447f4ab7",
+      "name": "Armar registro",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        240,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "INSERT INTO reclamos (\n  caso_id, thread_id, remitente, asunto, fecha_recepcion, categoria, proveedor, folios, monto_reclamado,\n  proveedor_estado_erp, distancia_min, estado, decision, area_responsable, requiere_revision_humana, motivo_derivacion, resumen)\nSELECT d->>'caso_id', d->>'thread_id', d->>'remitente', d->>'asunto', (d->>'fecha_recepcion')::timestamptz,\n  d->>'categoria', d->>'proveedor', ARRAY(SELECT jsonb_array_elements_text(COALESCE(d->'folios', '[]'::jsonb))),\n  NULLIF(d->>'monto_reclamado', '')::numeric, d->>'proveedor_estado_erp', NULLIF(d->>'distancia_min', '')::numeric,\n  d->>'estado', d->>'decision', d->>'area_responsable', (d->>'requiere_revision_humana')::boolean,\n  d->>'motivo_derivacion', d->>'resumen'\nFROM (SELECT $1::jsonb AS d) AS entrada\nON CONFLICT (caso_id) DO UPDATE SET\n  categoria = EXCLUDED.categoria, proveedor = EXCLUDED.proveedor, folios = EXCLUDED.folios,\n  monto_reclamado = EXCLUDED.monto_reclamado, proveedor_estado_erp = EXCLUDED.proveedor_estado_erp,\n  distancia_min = EXCLUDED.distancia_min, estado = EXCLUDED.estado, decision = EXCLUDED.decision,\n  area_responsable = EXCLUDED.area_responsable, requiere_revision_humana = EXCLUDED.requiere_revision_humana,\n  motivo_derivacion = EXCLUDED.motivo_derivacion, resumen = EXCLUDED.resumen\nWHERE reclamos.estado <> 'Cerrado'          -- un caso cerrado por una persona no se sobrescribe\nRETURNING caso_id AS reclamo_id, (xmax = 0) AS creado, now() AS registrado_en;",
+        "options": {
+          "queryReplacement": "={{ [ $json.registro ] }}"
+        }
+      },
+      "id": "da9ebb2d-6452-4e44-8ee6-ee2954b40d6e",
+      "name": "UPSERT en reclamos",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "position": [
+        480,
+        0
+      ],
+      "credentials": {
+        "postgres": {
+          "name": "Postgres pgvector (lab_rag)"
+        }
+      },
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "jsCode": "// Salida del contrato SF-03\nconst fila = $json;\nif (!fila.reclamo_id) {\n  return [{ json: { reclamo_id: $('Armar registro').first().json.registro && JSON.parse($('Armar registro').first().json.registro).caso_id,\n                    operacion: 'sin_cambios', motivo: 'el caso ya está Cerrado por una persona', timestamp: new Date().toISOString() } }];\n}\nreturn [{ json: { reclamo_id: fila.reclamo_id, operacion: fila.creado ? 'creado' : 'actualizado', timestamp: fila.registrado_en } }];"
+      },
+      "id": "5d662df8-99ea-447e-b8a7-11693312827d",
+      "name": "Salida del contrato",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        720,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## SF-03 · Persistencia y trazabilidad\n**Entrada:** correo_id, thread_id, remitente, asunto, fecha_recepcion, proveedor_id, folios, categoria, monto, proveedor_estado_erp, distancia_min, estado, decision, area_responsable, motivo_derivacion, resumen\n**Salida:** reclamo_id, operacion (`creado` | `actualizado` | `sin_cambios`), timestamp\nPostgreSQL es la fuente única. UPSERT idempotente por `caso_id` (= id del correo); un caso **Cerrado** no se sobrescribe.",
+        "height": 240,
+        "width": 640
+      },
+      "id": "671aa783-20c9-46aa-af1d-b49994dc60a7",
+      "name": "Nota",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -40,
+        -280
+      ]
+    }
+  ],
+  "connections": {
+    "Recibir llamada": {
+      "main": [
+        [
+          {
+            "node": "Armar registro",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Armar registro": {
+      "main": [
+        [
+          {
+            "node": "UPSERT en reclamos",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "UPSERT en reclamos": {
+      "main": [
+        [
+          {
+            "node": "Salida del contrato",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "callerPolicy": "workflowsFromSameOwner"
+  },
+  "pinData": {},
+  "meta": {},
+  "tags": [],
+  "active": false
+}

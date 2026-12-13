@@ -11,7 +11,7 @@
         },
         "conditions": [
           {
-            "id": "290e40bc-1f39-47ed-91e5-1404d013fef6",
+            "id": "994af1ee-67a6-45af-bf0c-c1e51a4b04fb",
             "leftValue": "={{ $json.monto_reclamado ?? 0 }}",
             "rightValue": "={{ $json.UMBRAL_MONTO }}",
             "operator": {
@@ -20,7 +20,7 @@
             }
           },
           {
-            "id": "bb35c8f4-50d5-4a43-b296-4cd278db2d3d",
+            "id": "7a2ff194-6746-4ad9-a898-b14a3eb87829",
             "leftValue": "={{ $json.categoria }}",
             "rightValue": "diferencia_importe",
             "operator": {
@@ -29,7 +29,7 @@
             }
           },
           {
-            "id": "5ccaeba0-10b5-4f9a-a0fa-e7e56c91e09d",
+            "id": "9d6bcc49-cc25-4ca2-9f61-3affdb4e9c98",
             "leftValue": "={{ $json.categoria }}",
             "rightValue": "ajuste_compensacion",
             "operator": {
@@ -38,7 +38,7 @@
             }
           },
           {
-            "id": "346026f3-4127-4d03-8d7f-8c05b5801f03",
+            "id": "7d021a1c-9780-4be4-bd56-20d0cddc29e0",
             "leftValue": "={{ $json.categoria }}",
             "rightValue": "multiples_asuntos",
             "operator": {
@@ -47,7 +47,7 @@
             }
           },
           {
-            "id": "43d0b949-b363-49f1-9dc3-728f193dc2e5",
+            "id": "859679bd-9460-4dbc-88ce-5e9979a17090",
             "leftValue": "={{ $json.categoria }}",
             "rightValue": "respuesta_anterior",
             "operator": {
@@ -56,7 +56,7 @@
             }
           },
           {
-            "id": "7dc8bcd8-b60d-4db1-8117-841c9a2ecf77",
+            "id": "421a76fd-1c3b-4b81-9911-3eadef9b59be",
             "leftValue": "={{ $json.distancia_min ?? 99 }}",
             "rightValue": "={{ $json.UMBRAL_DISTANCIA }}",
             "operator": {
@@ -65,7 +65,7 @@
             }
           },
           {
-            "id": "6451bfd6-78df-4735-be70-ec9585762d38",
+            "id": "4642b447-9f68-4910-8e47-033f7241aff9",
             "leftValue": "={{ $json.proveedor_estado_erp }}",
             "rightValue": "suspendido",
             "operator": {
@@ -74,7 +74,7 @@
             }
           },
           {
-            "id": "38217957-6026-414b-a53a-371f1f653c38",
+            "id": "ed91ee1b-caa7-46de-ba17-ad7ef1fc25eb",
             "leftValue": "={{ $json.proveedor_estado_erp }}",
             "rightValue": "no_encontrado",
             "operator": {
@@ -83,7 +83,7 @@
             }
           },
           {
-            "id": "1030dbc0-7efb-4960-bb54-a63a515b3739",
+            "id": "bd5211c0-706a-4447-9773-25b68018b8c5",
             "leftValue": "={{ $json.erp_ok }}",
             "rightValue": false,
             "operator": {
@@ -93,7 +93,7 @@
             }
           },
           {
-            "id": "ff93eef5-b667-4e3f-9f10-4a193939562b",
+            "id": "f0a7954f-3c3f-4ca6-9dad-82c44d8bf9bd",
             "leftValue": "={{ $json.parse_ok }}",
             "rightValue": false,
             "operator": {
@@ -101,18 +101,27 @@
               "operation": "false",
               "singleValue": true
             }
+          },
+          {
+            "id": "d967a60d-62ff-47d3-881d-75a8145100d6",
+            "leftValue": "={{ $json.sf01_accion ?? 'continuar' }}",
+            "rightValue": "continuar",
+            "operator": {
+              "type": "string",
+              "operation": "notEquals"
+            }
           }
         ],
         "combinator": "or"
       },
       "options": {}
     },
-    "id": "a781e61c-11f1-4e76-932a-65e5147a6a8a",
+    "id": "72d9579c-2110-4b21-81df-32cbc278c4a2",
     "name": "10. IF Derivar a persona",
     "type": "n8n-nodes-base.if",
     "typeVersion": 2.2,
     "position": [
-      2540,
+      2980,
       -240
     ]
   },
@@ -169,7 +178,13 @@
         "izquierda": "={{ $json.parse_ok }}",
         "operador": "false",
         "derecha": false
+      },
+      {
+        "izquierda": "={{ $json.sf01_accion ?? 'continuar' }}",
+        "operador": "notEquals",
+        "derecha": "continuar"
       }
     ]
-  }
+  },
+  "nota": "Versión con subworkflows: 11 condiciones (se agregó la acción de SF-01 distinta de 'continuar')."
 }

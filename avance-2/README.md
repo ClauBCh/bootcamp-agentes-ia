@@ -4,15 +4,19 @@
 Clasifica los correos de reclamo que los proveedores envían a Adquisiciones de Calbuco (Caso D). Verifica al proveedor en el ERP, consulta las políticas del caso en una base vectorial y propone el área responsable. Las decisiones financieras, de identificación dudosa o de varios asuntos se derivan a una persona.
 
 **Modelo:** Groq `openai/gpt-oss-120b`, temperatura 0. **Embeddings:** `gemini-embedding-001` de la API de Gemini, con clave propia (3072 dimensiones). La primera versión usó el simulador del laboratorio. **Base vectorial:** pgvector.
-**Resultado de las pruebas:** 12 de 12 con el resultado esperado, ejecutadas el 13-12-2026 con embeddings reales (`2_agente-herramienta/evidencias/00_resumen_pruebas.md`).
+**Resultado de las pruebas:** 12 de 12 con el resultado esperado, ejecutadas el 13-12-2026 con embeddings reales (`2_agente-herramienta/evidencias/00_resumen_pruebas.md`). Después se conectaron los subworkflows SF-01, SF-02 y SF-03, y su funcionamiento quedó comprobado con F2 y E2 (`6_subworkflows/Grupo_Uno_evidencia_subworkflows_F2_E2.md`).
 
 ## Contenido de la entrega
 1. **Registro de iteraciones**: `1_registro-iteraciones/Grupo_Uno_registro-iteraciones.md`. La versión más reciente es la **V3**, que combina descomposición de tareas y few-shot con contexto RAG. V1 y V2 se ejecutaron de nuevo el 13-12-2026 con los mismos correos de prueba, y su efecto quedó comprobado con evidencia en `1_registro-iteraciones/evidencias/`. El efecto de los embeddings reales sobre la búsqueda también quedó comprobado (ver `3_base-conocimiento`).
 2. **Agente con herramienta**: `Grupo_Uno_AgenteAvance2.json`, en la raíz. La herramienta `consultar_proveedor_erp` invoca `GET /api/v1/proveedores/{codigo}` del ERP simulado del laboratorio (`api-lab`), con la credencial `Lab API Key (X-API-Key)`. Las evidencias están en `2_agente-herramienta/evidencias/`.
 3. **Base de conocimiento**: 8 fragmentos escritos a partir de los 4 documentos del Caso D (tipos de reclamos, áreas responsables, protocolo de derivación y alcance de respuestas). Sus vectores son reales, de 3072 dimensiones, generados con `gemini-embedding-001` (API de Gemini). Se guardan en `kb_reclamos_calbuco` (pgvector). Archivos: `3_base-conocimiento/` (SQL de la tabla, consulta de similitud y workflow de carga). Pregunta de ejemplo probada: REC-02, "El total de la factura F-911 no coincide con lo que ustedes registraron".
-4. **Derivación a humano**: el nodo `10. IF Derivar a persona` tiene 10 condiciones con combinador OR. Incluye reglas de negocio (monto > $1.000.000, diferencia de importe, ajuste o compensación, varios asuntos, respuesta anterior, proveedor suspendido) y reglas de confianza (distancia de búsqueda sobre el umbral, proveedor inexistente, ERP sin respuesta, salida del modelo no válida). Protege la decisión de aprobar ajustes o compensaciones, que es de Finanzas. Archivos: `4_derivacion-humano/`.
+4. **Derivación a humano**: el nodo `10. IF Derivar a persona` tiene 11 condiciones con combinador OR. Incluye reglas de negocio (monto > $1.000.000, diferencia de importe, ajuste o compensación, varios asuntos, respuesta anterior, proveedor suspendido) y reglas de confianza (distancia de búsqueda sobre el umbral, proveedor inexistente, ERP sin respuesta, salida del modelo no válida y la acción de SF-01 distinta de «continuar»). Protege la decisión de aprobar ajustes o compensaciones, que es de Finanzas. Archivos: `4_derivacion-humano/`.
 
 5. **Diseño refinado** (`5_diseno/`): justificación del TO-BE con su diagrama BPMN (`Grupo_Uno_TO-BE_justificacion.pdf`, editable en `Grupo_Uno_TO-BE_corregido.drawio`) y arquitectura lógica corregida del workflow construido, con sus servicios y su autenticación (`Grupo_Uno_Arquitectura_logica_corregida.pdf`).
+6. **Subworkflows** (`6_subworkflows/`): los tres módulos reutilizables definidos en la arquitectura del Avance 1, construidos con su contrato de entrada y salida y llamados desde el agente con *Execute Workflow*:
+   - `Grupo_Uno_SF01_ErroresHTTP.json` · **SF-01, manejo de errores HTTP.** Recibe `reclamo_id, servicio, codigo_http, intento, mensaje_error` y devuelve `accion, estado_resultante, motivo_registrado`. Solo 429/5xx/timeout se reintentan (máx. 3); 401/403 alertan a TI; 404 pide antecedentes; 400 va a revisión manual.
+   - `Grupo_Uno_SF02_Notificaciones.json` · **SF-02, notificaciones y escalamiento.** Recibe `destinatario, tipo_alerta, asunto, cuerpo, thread_id` y devuelve `enviado, message_id, timestamp`. En este avance arma y valida el mensaje en **modo simulado** (no lo envía).
+   - `Grupo_Uno_SF03_Persistencia.json` · **SF-03, persistencia y trazabilidad.** Guarda el caso en la tabla `reclamos` de PostgreSQL con un UPSERT idempotente por id del correo (`Grupo_Uno_tabla_reclamos.sql`) y devuelve `reclamo_id, operacion, timestamp`. Un caso cerrado por una persona no se sobrescribe.
 
 ## Workflow integrado
 `Grupo_Uno_AgenteAvance2.json` conecta en un solo flujo, de punta a punta:
@@ -22,8 +26,11 @@ Clasifica los correos de reclamo que los proveedores envían a Adquisiciones de 
 4. Búsqueda de similitud en `kb_reclamos_calbuco`.
 5. AI Agent (Groq, memoria por hilo y herramienta `consultar_proveedor_erp`).
 6. Validación de la salida.
-7. IF de pertinencia, datos mínimos y derivación a persona.
-8. Respuesta JSON con la evidencia de cada paso.
+7. **SF-01**: clasificación de la respuesta del ERP (su acción es una condición más de la derivación).
+8. IF de pertinencia, datos mínimos y derivación a persona.
+9. **SF-03**: registro del caso en `reclamos`.
+10. **SF-02**: notificación al proveedor, al área o a TI (simulada).
+11. Respuesta JSON con la evidencia de cada paso y de cada subworkflow.
 
 ### Credenciales que hay que crear antes de importar
 | Nombre | Tipo | Datos |
@@ -33,9 +40,10 @@ Clasifica los correos de reclamo que los proveedores envían a Adquisiciones de 
 | `Gemini real (AI Studio)` | Header Auth | nombre `x-goog-api-key`, valor: clave propia de Google AI Studio (no está en el JSON) |
 | `Lab API Key (X-API-Key)` | Header Auth | nombre `X-API-Key`, valor: clave de `api-lab` del laboratorio |
 
-El JSON no contiene claves; solo los nombres de las credenciales. Para la puesta en marcha paso a paso, ver `INSTALACION.md`.
+El JSON no contiene claves; solo los nombres de las credenciales. Los ID de los tres subworkflows se pegan una vez en el nodo `0. Parámetros` (`SF01_ID`, `SF02_ID`, `SF03_ID`). Para la puesta en marcha paso a paso, ver `INSTALACION.md`.
 
 ## Qué no pude completar
 - La herramienta consulta el **maestro de proveedores** y no la factura. El laboratorio no tiene una ruta para buscar los folios F-910 a F-913 del caso; la guía de la actividad permite usar una ruta del laboratorio que tenga sentido para el caso, y aquí verifica la identidad y el estado del proveedor que reclama. En la entrega final se reemplaza por una consulta de documentos.
 - La **pertinencia** de la búsqueda quedó comprobada solo en parte. Con embeddings reales, los reclamos se separan de un correo ajeno y recuperan fragmentos del tema correcto. Pero el fragmento general KB-01 sale primero en casi todos, y la muestra es pequeña: 8 fragmentos y 12 correos (ver `3_base-conocimiento/Grupo_Uno_base-conocimiento.md`).
-- El envío de correos (Gmail) y la persistencia del reclamo en PostgreSQL quedan para el proyecto final. En este avance, el resultado se entrega como respuesta JSON del webhook.
+- El **envío real de correos** por Gmail: SF-02 ya arma, valida y devuelve el mensaje, pero en este avance no lo envía (modo simulado), porque los correos de prueba usan dominios ficticios. La entrada sigue siendo el webhook; el disparador por Gmail se conecta en la siguiente etapa.
+- La **batería de 12 pruebas** se ejecutó antes de conectar los subworkflows; con ellos conectados se volvieron a probar F2 y E2.
