@@ -55,6 +55,7 @@ docker compose -f compose.yaml -f "$PGV" exec -T pgvector psql -U lab -d lab_rag
    - `Groq Chat Model` → Groq account
    - `consultar_proveedor_erp` → Lab API Key
    - `7S. Reintento directo al ERP` → Lab API Key (solo se ejecuta si el ERP tuvo una falla transitoria)
+   - `Gmail Trigger (proyecto final)` → **no necesita credencial**: está desactivado y no impide publicar el workflow. No lo actives en este avance.
 3. En el nodo `0. Parámetros`, pega los ID del paso 4b en `SF01_ID`, `SF02_ID` y `SF03_ID`. Deja `MODO_PRUEBAS = true` solo para correr la batería (X4 cambia el umbral desde la petición); en uso real, ponlo en `false`.
 4. Guarda y luego **Publish** (o activa el interruptor *Active*).
 5. Prueba rápida: presiona **Execute workflow**. Usa el caso REC-01 que trae el nodo `Caso de prueba`. Si `Prueba manual` no queda conectado al webhook de respuesta, es normal: el resultado se ve en `12. Armar respuesta`.

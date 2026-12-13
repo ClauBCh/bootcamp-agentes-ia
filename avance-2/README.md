@@ -25,6 +25,11 @@ Clasifica los correos de reclamo que los proveedores envían a Adquisiciones de 
 - Se comprueba que el código de proveedor que devuelve el ERP sea el mismo del correo; si no coincide, o si el ERP responde sin código, el caso va a revisión humana por identificación dudosa.
 - El script de pruebas espera 25 segundos entre correos (límite de tokens de Groq).
 
+### Ajustes finales para la revisión (13-12-2026)
+- **La batería se puede repetir.** El script agrega a cada `thread_id` la hora de la corrida, así la memoria por hilo parte vacía en cada ejecución (F1 y F5 siguen compartiendo hilo). La prueba rápida del nodo `Caso de prueba (REC-01)` también usa un hilo nuevo cada vez.
+- **Reintento ante el límite de Groq.** El nodo `6. AI Agent reclamos` reintenta hasta 5 veces, con 5 segundos de espera, si Groq responde 429 (*rate limit*, 8.000 tokens por minuto en el plan gratuito).
+- **Entrada por Gmail preparada, no activa.** Se agregó el nodo `Gmail Trigger (proyecto final)`, desactivado y sin credencial, con una nota que explica que se activa en la entrega final.
+
 ### Segunda revisión (13-12-2026)
 - **Reintentos reales del ERP.** Antes, SF-01 recibía `intento = 3` fijo y el motivo decía «500 tras 3 intentos» sin que la consulta se repitiera. Ahora, ante una falla transitoria (`7R. IF ¿Falla transitoria del ERP?`), el nodo `7S. Reintento directo al ERP` reintenta 2 veces con 2 segundos de espera y `7T. Resultado del reintento` entrega a SF-01 el número real de intentos. En las ejecuciones 380 y 396 (E2) el nodo 7S tardó 2.122 y 2.164 ms, lo que corresponde a sus dos intentos con la espera entre ellos; si el ERP responde en el reintento, el caso sigue su curso normal.
 - **Validación estricta del proveedor.** Si el ERP responde, debe devolver el mismo código del correo; una respuesta sin código ya no se da por buena.
@@ -32,7 +37,7 @@ Clasifica los correos de reclamo que los proveedores envían a Adquisiciones de 
 
 ## Workflow integrado
 `Grupo_Uno_AgenteAvance2.json` conecta en un solo flujo, de punta a punta:
-1. Webhook `POST /webhook/calbuco-reclamos`.
+1. Webhook `POST /webhook/calbuco-reclamos`. Al lado hay un nodo **Gmail Trigger desactivado** y sin credencial, que marca dónde entrará el correo real en el proyecto final; en este avance no se ejecuta.
 2. Validación de entrada.
 3. Embedding del correo.
 4. Búsqueda de similitud en `kb_reclamos_calbuco`.
@@ -57,4 +62,4 @@ El JSON no contiene claves; solo los nombres de las credenciales. Los ID de los 
 ## Qué no pude completar
 - La herramienta consulta el **maestro de proveedores** y no la factura. El laboratorio no tiene una ruta para buscar los folios F-910 a F-913 del caso; la guía de la actividad permite usar una ruta del laboratorio que tenga sentido para el caso, y aquí verifica la identidad y el estado del proveedor que reclama. En la entrega final se reemplaza por una consulta de documentos.
 - La **pertinencia** de la búsqueda quedó comprobada solo en parte. Con embeddings reales, los reclamos se separan de un correo ajeno y recuperan fragmentos del tema correcto. Pero el fragmento general KB-01 sale primero en casi todos, y la muestra es pequeña: 8 fragmentos y 12 correos (ver `3_base-conocimiento/Grupo_Uno_base-conocimiento.md`).
-- El **envío real de correos** por Gmail: SF-02 ya arma, valida y devuelve el mensaje, pero en este avance no lo envía (modo simulado), porque los correos de prueba usan dominios ficticios. La entrada sigue siendo el webhook; el disparador por Gmail se conecta en la siguiente etapa.
+- El **envío real de correos** por Gmail: SF-02 ya arma, valida y devuelve el mensaje, pero en este avance no lo envía (modo simulado), porque los correos de prueba usan dominios ficticios. La entrada sigue siendo el webhook. El disparador por Gmail ya está ubicado en el workflow como nodo **desactivado** (`Gmail Trigger (proyecto final)`), sin credencial ni claves, y se activa en el proyecto final junto con el adaptador que responde en el mismo hilo. No forma parte de lo evaluado en este avance.

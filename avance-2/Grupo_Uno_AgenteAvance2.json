@@ -1303,6 +1303,47 @@
         120
       ],
       "id": "fe70d66a-a698-47da-a52a-acf83b3051ce"
+    },
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyMinute"
+            }
+          ]
+        },
+        "simple": false,
+        "filters": {
+          "q": "subject:(factura OR reclamo) is:unread"
+        },
+        "options": {}
+      },
+      "id": "76d8be90-489e-461b-8709-7ae529d61611",
+      "name": "Gmail Trigger (proyecto final)",
+      "type": "n8n-nodes-base.gmailTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        -200
+      ],
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "content": "## Entrada por Gmail (desactivada)\nEn este avance la entrada es el **webhook**: el profesor puede probar sin cuenta de Google.\n\nEl nodo Gmail Trigger queda **desactivado y sin credencial**: no se ejecuta ni contiene claves. Se activa en el **proyecto final**, junto con un adaptador que convierte el correo de Gmail al formato del webhook y responde en el mismo hilo.",
+        "height": 260,
+        "width": 340,
+        "color": 5
+      },
+      "id": "e4a052f5-61b3-44ec-91c5-73d06a02d1b1",
+      "name": "Nota Gmail",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        160,
+        -330
+      ]
     }
   ],
   "connections": {
