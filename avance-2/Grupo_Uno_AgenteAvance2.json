@@ -42,7 +42,7 @@
             {
               "id": "719fe50a-a808-44c8-b59a-099461e62eec",
               "name": "body.thread_id",
-              "value": "THR-REC-01",
+              "value": "={{ 'THR-REC-01-' + $now.toFormat('HHmmss') }}",
               "type": "string"
             },
             {
@@ -258,7 +258,10 @@
       "position": [
         1560,
         -80
-      ]
+      ],
+      "retryOnFail": true,
+      "maxTries": 5,
+      "waitBetweenTries": 5000
     },
     {
       "parameters": {

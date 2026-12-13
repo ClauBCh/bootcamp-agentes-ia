@@ -66,6 +66,10 @@ bash 2_agente-herramienta/Grupo_Uno_ejecutar_pruebas.sh
 ```
 Cada respuesta queda en `2_agente-herramienta/evidencias/<ID>.json`, y el resumen en `00_resumen_pruebas.md`. **F5** debe correr después de **F1**, porque usa el mismo hilo; el script ya las ejecuta en ese orden.
 
+**La batería se puede correr las veces que sea necesario.** El agente tiene una memoria por hilo (`Memoria por hilo`, clave `thread_id`, ventana de 5) que vive en n8n. Para que la memoria de una corrida no se sume a la siguiente, el script agrega a cada `thread_id` un sufijo con la hora de la corrida (por ejemplo `THR-REC-01-183015`). Así cada corrida parte con la memoria vacía, y F1 y F5 siguen compartiendo el mismo hilo. La prueba rápida del nodo `Caso de prueba (REC-01)` hace lo mismo.
+
+**Límite de Groq.** El plan gratuito permite 8.000 tokens por minuto. Por eso el script espera 25 segundos entre pruebas y el nodo `6. AI Agent reclamos` tiene *Retry On Fail* (5 intentos, 5 segundos entre intentos): si Groq responde 429 (*rate limit*), n8n reintenta solo.
+
 ## 7. Capturas desde n8n → Executions
 | Captura | Ejecución | Qué mostrar | Guardar en |
 |---|---|---|---|

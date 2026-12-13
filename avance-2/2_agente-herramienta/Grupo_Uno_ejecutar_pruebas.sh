@@ -9,13 +9,16 @@ DIR="$(cd "$(dirname "$0")" && pwd)"
 OUT="$DIR/evidencias"
 mkdir -p "$OUT"
 RESUMEN="$OUT/00_resumen_pruebas.md"
+RUN="${RUN:-$(date +%H%M%S)}"   # identificador de esta corrida, se agrega a cada thread_id
 echo "# Resumen de la batería de pruebas ($(date '+%Y-%m-%d %H:%M'))" > "$RESUMEN"
 echo "" >> "$RESUMEN"
 echo "| Prueba | HTTP | Estado | Decisión | Área | Categoría | Llamadas a la herramienta | Estado del proveedor en el ERP | Distancia mínima | Motivo |" >> "$RESUMEN"
 echo "|---|---|---|---|---|---|---|---|---|---|" >> "$RESUMEN"
 
 python3 -c "import json,sys; [print(c['id']) for c in json.load(open(sys.argv[1]))]" "$DIR/Grupo_Uno_bateria_pruebas.json" | while read -r ID; do
-  BODY=$(python3 -c "import json,sys; c=[x for x in json.load(open(sys.argv[1])) if x['id']==sys.argv[2]][0]; print(json.dumps(c['body'], ensure_ascii=False))" "$DIR/Grupo_Uno_bateria_pruebas.json" "$ID")
+  # Cada corrida usa hilos nuevos (sufijo RUN): la memoria por hilo parte vacía y no se acumula entre corridas.
+  # F1 y F5 comparten el mismo sufijo, así F5 sigue respondiendo en el hilo de F1.
+  BODY=$(python3 -c "import json,sys; c=[x for x in json.load(open(sys.argv[1])) if x['id']==sys.argv[2]][0]; b=c['body']; b['thread_id']=b['thread_id']+'-'+sys.argv[3] if b.get('thread_id') else b.get('thread_id'); print(json.dumps(b, ensure_ascii=False))" "$DIR/Grupo_Uno_bateria_pruebas.json" "$ID" "$RUN")
   echo ">> $ID"
   CODE=$(curl -s -o "$OUT/$ID.json" -w '%{http_code}' -X POST "$URL" -H 'Content-Type: application/json' --data "$BODY")
   python3 - "$OUT/$ID.json" "$ID" "$CODE" >> "$RESUMEN" <<'EOF'
