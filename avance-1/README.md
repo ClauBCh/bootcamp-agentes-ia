@@ -4,6 +4,13 @@
 
 Grupo 1: Andrea Vásquez, Claudia Barahona, Makarena Ampuero y Wilson Navarrete
 
+> **Versión corregida (13-dic-2026).** Tras la retroalimentación del Avance 1 se corrigieron el TO-BE, la matriz y la arquitectura. Resumen de cambios:
+> - **TO-BE rehecho** ([PDF](1_analisis/TO-BE_Calbuco_corregido.pdf) · [draw.io editable](1_analisis/TO-BE_Calbuco_corregido.drawio) · [especificación](1_analisis/TO-BE_Especificacion_Corregida.md)): filtro temprano «fuera de alcance» antes de usar el ERP o la IA, ciclo de solicitud de antecedentes en el mismo hilo, separación de asuntos, rutas de falla con SF-01, persistencia en PostgreSQL (SF-03) en vez de «BD», y cierre siempre manual por una persona autorizada.
+> - **Motor de IA:** Groq (`llama-3.3-70b-versatile`) con RAG en PostgreSQL + pgvector; los montos no informados quedan en `null`, nunca en 0.
+> - **Matriz y ROI:** todas las cifras se calculan con fórmulas (antes había números guardados como texto que daban `#VALUE!`), el riesgo legal quedó en 4/5 en todas las pestañas y se agregó un análisis de sensibilidad según el aprovechamiento real de las horas liberadas.
+> - **Arquitectura:** subworkflows SF-01 (errores HTTP), SF-02 (notificaciones) y SF-03 (persistencia), con su contrato de entrada y salida ([detalle](2_arquitectura/Arquitectura_Logica_Corregida.md)).
+> - **Make vs n8n:** nota de privacidad sobre el envío de texto a Groq ([detalle](3_comparacion/Make_vs_n8n_Corregido.md)).
+
 ## Mi proceso
 
 Automatizar la recepción, clasificación y derivación de los reclamos de proveedores que llegan por correo al área de Adquisiciones de Distribuidora Calbuco, para que cada reclamo quede registrado y con un área responsable sin esperar un día hábil de gestión manual.
@@ -12,7 +19,7 @@ Automatizar la recepción, clasificación y derivación de los reclamos de prove
 
 | Carpeta | Archivo | Qué contiene |
 |---|---|---|
-| `1_analisis/` | [`AS-IS_Calbuco.png`](1_analisis/AS-IS_Calbuco.png) · [`TO-BE_Calbuco_automatizado.png`](1_analisis/TO-BE_Calbuco_automatizado.png) | Mapas BPMN del proceso actual y del automatizado |
+| `1_analisis/` | [`AS-IS_Calbuco.png`](1_analisis/AS-IS_Calbuco.png) · [`TO-BE_Calbuco_corregido.pdf`](1_analisis/TO-BE_Calbuco_corregido.pdf) (+ `.png` y `.drawio`) | Mapas BPMN del proceso actual y del automatizado |
 | `1_analisis/` | [`Matriz_Claudia_Barahona.xlsx`](1_analisis/Matriz_Claudia_Barahona.xlsx) | Matriz de priorización, cálculo de ROI y payback, decisión y riesgos |
 | `2_arquitectura/` | [`Arquitectura_logica_Calbuco.pdf`](2_arquitectura/Arquitectura_logica_Calbuco.pdf) | Diagrama de arquitectura lógica y su descripción |
 | `3_comparacion/` | [`Make_vs_n8n.md`](3_comparacion/Make_vs_n8n.md) (también en `.docx`) | Comparación Make y n8n con recomendación |
@@ -22,11 +29,11 @@ Automatizar la recepción, clasificación y derivación de los reclamos de prove
 
 El **AS-IS** muestra el proceso manual actual: la analista lee cada correo, busca antecedentes en la planilla y reenvía el reclamo. Toma 12 minutos por reclamo (180 al mes, 36 horas) y hasta 1 día hábil para asignar responsable.
 
-El **TO-BE** muestra el flujo automatizado en n8n: un motor de IA extrae y estructura los datos, se validan y filtran los correos que no son reclamos, y se consulta la BD/ERP para responder automáticamente el estado de los casos existentes o registrar y enrutar los casos nuevos hacia Cuentas por Pagar (estado y registro de documentos) o Finanzas (diferencias de importe), según el tipo de reclamo. Adquisiciones se mantiene como área receptora y responsable de gestionar la información incompleta o ambigua. La intervención humana (HITL) queda acotada a datos incompletos, excepciones de consulta y la resolución del reclamo en el área correspondiente.
+El **TO-BE** muestra el flujo automatizado en n8n: un motor de IA (Groq + RAG) extrae y estructura los datos, se filtran primero los correos que no son reclamos y se piden al proveedor los antecedentes que falten; luego se consulta el ERP y PostgreSQL para responder automáticamente el estado de los casos existentes o registrar y enrutar los casos nuevos hacia Cuentas por Pagar (estado y registro de documentos) o Finanzas (diferencias de importe), según el tipo de reclamo. Adquisiciones se mantiene como área receptora y responsable de gestionar la información incompleta o ambigua. La intervención humana (HITL) queda acotada a datos incompletos, excepciones de consulta y la resolución del reclamo en el área correspondiente.
 
 | AS-IS | TO-BE |
 |---|---|
-| ![AS-IS Calbuco](1_analisis/AS-IS_Calbuco.png) | ![TO-BE Calbuco](1_analisis/TO-BE_Calbuco_automatizado.png) |
+| ![AS-IS Calbuco](1_analisis/AS-IS_Calbuco.png) | ![TO-BE Calbuco](1_analisis/TO-BE_Calbuco_corregido.png) |
 
 ### 2. Matriz de priorización
 
@@ -50,6 +57,14 @@ Archivo: [`Matriz_Claudia_Barahona.xlsx`](1_analisis/Matriz_Claudia_Barahona.xls
 
 Se compararon tres oportunidades: A – Reclamos (13/20, riesgo 4), B – Validación de facturas y OC (12/20, riesgo 4) y C – Consultas de estado de pedidos (12/20, riesgo 2). Se eligió **A** por su mayor puntaje, mejor ROI a 12 meses y menor plazo de recuperación.
 
+**Sensibilidad según el aprovechamiento de las horas liberadas** (las horas valorizadas no equivalen a una rebaja directa de remuneraciones):
+
+| Escenario | Horas aprovechadas/mes | Beneficio neto mensual | Payback | ROI 12 meses |
+|---|---|---|---|---|
+| Conservador (50 %) | 15,6 | $79.800 | 11,9 meses | 0,8 % |
+| Intermedio (70 %) | 21,84 | $129.720 | 7,3 meses | 63,9 % |
+| Optimista / base (100 %) | 31,2 | $204.600 | 4,6 meses | 158,4 % |
+
 **Riesgo 4:** el proceso trata datos de proveedores y diferencias de importe, por lo que las decisiones sobre ajustes de importes, la aceptación o el rechazo del reclamo y su resolución quedan siempre a cargo de una persona del área responsable.
 
 ### 3. Arquitectura lógica
@@ -59,11 +74,11 @@ Archivo: [`Arquitectura_logica_Calbuco.pdf`](2_arquitectura/Arquitectura_logica_
 Decisiones principales:
 
 - **Disparador:** correo nuevo en Gmail (trigger de n8n).
-- **Motor de IA** con temperatura 0 y base de conocimiento: extrae metadatos y adjuntos en JSON, con alerta a TI si falla la extracción.
+- **Motor de IA (Groq)** con temperatura 0 y base de conocimiento en PostgreSQL + pgvector: extrae metadatos y adjuntos en JSON, con alerta a TI si falla la extracción.
 - **Doble filtro previo:** validación de datos (los incompletos van a revisión manual HITL) y verificación de pertinencia (si no es un reclamo, se notifica y se cierra).
-- **Consulta a BD/ERP** para saber si el caso ya existe.
+- **Consulta al ERP** (herramienta `consultar_erp`, solo lectura) y a PostgreSQL para saber si el caso ya existe.
 - **Rutas de falla HTTP:** 401 → alerta de credencial a TI; 404 → sin coincidencia en el ERP; 429 y 500 → reintentos controlados cuando corresponda y escalamiento ante fallas persistentes.
-- **Tras un 200 OK:** los casos existentes reciben respuesta automática de estado; los nuevos se enrutan por tipo de reclamo al Departamento de Cuentas por Pagar (estado y registro de documentos) o al Departamento de Finanzas (diferencias de importe) y se registran en BD/ERP.
+- **Tras un 200 OK:** los casos existentes reciben respuesta automática de estado; los nuevos se enrutan por tipo de reclamo al Departamento de Cuentas por Pagar (estado y registro de documentos) o al Departamento de Finanzas (diferencias de importe) y se registran en PostgreSQL mediante el subworkflow SF-03 (fuente única oficial).
 - **Trazabilidad** hasta el registro de la resolución y la notificación final al proveedor, con reintentos y alertas si falla el registro o el envío.
 
 ![Arquitectura lógica Calbuco](2_arquitectura/Arquitectura_logica_Calbuco-1.png)

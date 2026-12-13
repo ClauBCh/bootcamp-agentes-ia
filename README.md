@@ -6,7 +6,7 @@ El proyecto integrador automatiza la **gestión de reclamos de proveedores de Di
 
 | Entrega | Contenido | Estado |
 |---|---|---|
-| [**Avance 1**](avance-1) | AS-IS y TO-BE, matriz de priorización con ROI, arquitectura lógica, comparación Make vs n8n y workflow de Calbuco con evidencias | ✅ Entregado |
+| [**Avance 1**](avance-1) | AS-IS y TO-BE, matriz de priorización con ROI, arquitectura lógica, comparación Make vs n8n y workflow de Calbuco con evidencias | ✅ Entregado · corregido el 13-dic |
 | Avance 2 | Agente integrado | En curso |
 
 **Herramientas:** n8n · Docker · Postman · Google Gemini y Groq (IA) · Supabase / PostgreSQL · draw.io (BPMN)
