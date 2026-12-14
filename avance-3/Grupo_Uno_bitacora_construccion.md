@@ -48,3 +48,11 @@ Las filas de estas pruebas se borran antes de ejecutar el registro oficial de pr
 ### 7. Registro oficial de pruebas
 - **Qué se hizo:** se escribieron los resultados esperados en `pruebas/Grupo_Uno_bateria_final.json` antes de ejecutar, y se corrieron 5 funcionales (PF-01 a PF-05, con PF-04 como caso límite y PF-05 como duplicado), 3 de error de las tres categorías (PE-01 de datos, PE-02 transitoria, PE-03 de decisión del negocio) y una de seguridad (PS-01), con 25 segundos entre pruebas.
 - **Resultado:** 9 de 9 coinciden (ejecuciones 405 a 446 del agente y 453 del Error Workflow). Cada prueba usó un `message_id` y un `thread_id` nuevos (sufijo `-202612132222`), así no se mezclaron con las filas de pruebas anteriores. El registro está en Google Sheets.
+
+## 14-12-2026 · Diseño alineado con lo construido
+
+### 8. El TO-BE y la arquitectura no coincidían con el agente final
+- **Qué pasó:** el TO-BE del Avance 2 nombraba los subworkflows SF-01 a SF-03 y su justificación decía que Gmail estaba «diseñado, aún no construido». El diagrama de arquitectura (Graphviz) mostraba el flujo en una sola columna y era difícil de leer.
+- **Decisión:** el TO-BE final reemplaza SF-01 a SF-03 por lo que de verdad usa el agente (RegistroLog, Error Workflow, tabla `reclamos` con UPSERT y respuesta por Gmail en el mismo hilo), y la justificación trata Gmail como construido, con la prueba PG-01 pendiente. La arquitectura se rehízo en draw.io (`diagrama/arquitectura_logica.drawio`) con el flujo en zigzag y los servicios sobre el paso que los usa.
+- **Matriz de priorización:** se revisaron los supuestos. Los cálculos cuadran (31,2 horas al mes, payback de 4,6 meses, ROI de 158,4 %); se corrigió la tabla de sensibilidad, que daba `#VALUE!` por números guardados como texto, el riesgo legal quedó en 4/5 en todas las hojas, se agregó Gemini como transferencia internacional de datos y se quitó Google Sheets, que el agente no usa.
+

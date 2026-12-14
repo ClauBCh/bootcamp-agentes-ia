@@ -30,9 +30,11 @@ Sirve a Adquisiciones (recibe los casos clasificados), a Cuentas por Pagar y Fin
 
 ## 2. Diagrama
 
-![Arquitectura construida](diagrama/arquitectura_real.png)
+![Arquitectura lógica construida](diagrama/arquitectura_logica.png)
 
-Archivos: [`diagrama/arquitectura_real.png`](diagrama/arquitectura_real.png), [`diagrama/arquitectura_real.svg`](diagrama/arquitectura_real.svg) y la fuente editable [`diagrama/arquitectura.dot`](diagrama/arquitectura.dot) (Graphviz). Refleja lo construido en el sprint, no el diseño planeado: dos disparadores (Gmail y webhook con token detrás del túnel), validaciones antes de la IA, RAG con pgvector, agente con herramienta al ERP, once reglas de derivación, persistencia, respuesta por el mismo canal, la regla de monto que detiene el flujo y los dos workflows de apoyo (registro de pasos y Error Workflow).
+Archivos: [`diagrama/arquitectura_logica.png`](diagrama/arquitectura_logica.png), [`diagrama/arquitectura_logica.pdf`](diagrama/arquitectura_logica.pdf) (con la explicación) y la fuente editable [`diagrama/arquitectura_logica.drawio`](diagrama/arquitectura_logica.drawio) (draw.io). Refleja lo construido en el sprint, no el diseño planeado, y se lee en zigzag: a la izquierda los dos disparadores (Gmail y webhook con token detrás del túnel); al centro las validaciones antes de la IA, el RAG con pgvector, el agente con herramienta al ERP, las once reglas de derivación, la persistencia, la respuesta por el mismo canal y la regla de monto que detiene el flujo; arriba los servicios externos, cada uno sobre el paso que lo usa; abajo los dos workflows de apoyo (registro de pasos y Error Workflow), las tablas y la revisión humana.
+
+El diseño del proceso y la evaluación económica, alineados con lo construido, están en [`diseno/`](diseno): el TO-BE final en BPMN ([`Grupo_Uno_TO-BE_final.png`](diseno/Grupo_Uno_TO-BE_final.png), editable en [`.drawio`](diseno/Grupo_Uno_TO-BE_final.drawio)) con su [justificación](diseno/Grupo_Uno_TO-BE_justificacion_final.pdf), la matriz de priorización con ROI ([`.xlsx`](diseno/Matriz_Priorizacion_Calbuco_final.xlsx) y [`.pdf`](diseno/Grupo_Uno_Matriz_Priorizacion_final.pdf)) y un [PDF con todo junto](diseno/Grupo_Uno_Diseno_y_evaluacion_completo.pdf).
 
 | Servicio | Qué intercambia | Autenticación (credencial en n8n) |
 |---|---|---|
