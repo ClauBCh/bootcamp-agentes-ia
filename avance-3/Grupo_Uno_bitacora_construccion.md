@@ -56,3 +56,37 @@ Las filas de estas pruebas se borran antes de ejecutar el registro oficial de pr
 - **Decisión:** el TO-BE final reemplaza SF-01 a SF-03 por lo que de verdad usa el agente (RegistroLog, Error Workflow, tabla `reclamos` con UPSERT y respuesta por Gmail en el mismo hilo), y la justificación trata Gmail como construido, con la prueba PG-01 pendiente. La arquitectura se rehízo en draw.io (`diagrama/arquitectura_logica.drawio`) con el flujo en zigzag y los servicios sobre el paso que los usa.
 - **Matriz de priorización:** se revisaron los supuestos. Los cálculos cuadran (31,2 horas al mes, payback de 4,6 meses, ROI de 158,4 %); se corrigió la tabla de sensibilidad, que daba `#VALUE!` por números guardados como texto, el riesgo legal quedó en 4/5 en todas las hojas, se agregó Gemini como transferencia internacional de datos y se quitó Google Sheets, que el agente no usa.
 
+
+## 16-12-2026 · Ajustes pedidos por el profesor en el Avance 2
+
+### 9. El agente verificaba al proveedor, pero no la factura
+- **Qué pasó:** un reclamo con un folio inexistente, de otro proveedor o con otro monto podía derivarse como si estuviera correcto.
+- **Diagnóstico:** el ERP del curso solo tiene proveedores. No había ninguna fuente para comprobar facturas.
+- **Decisión:** se creó la tabla `facturas` con los cuatro documentos del Caso D y se agregaron los nodos `7B. Buscar facturas` y `7C. Verificar facturas`, sin IA. Si el folio no existe, es de otro proveedor o el monto no coincide, el caso pasa a una persona. La respuesta al proveedor no revela de quién es la factura. El resultado queda en `reclamos.factura_estado` y en `registro_logs`.
+
+### 10. Los fragmentos de la base de conocimiento eran muy amplios
+- **Decisión:** KB-01 se separó por tema y se agregó un fragmento propio para ajustes y compensaciones (KB-11). La base pasó de 8 a 13 fragmentos. En PF-09, KB-11 sale primero.
+
+### 11. n8n dejó de responder durante la primera corrida
+- **Qué pasó:** las primeras llamadas devolvieron 503.
+- **Diagnóstico:** Docker estaba sobrecargado.
+- **Decisión:** se reinició Docker y se repitió la batería completa. El primer caso después del reinicio tardó más de un minuto; los siguientes, entre 4 y 10 segundos. Antes de la demo hay que enviar un caso de calentamiento.
+
+### 12. Registro oficial de pruebas del 16-12-2026
+- **Qué se hizo:** se agregaron PF-06 a PF-10 con su resultado esperado escrito antes de ejecutar, y se corrieron las 14 pruebas.
+- **Resultado:** 14 de 14 coinciden. En PE-03, la ejecución 555 del agente terminó en error como se esperaba y la 562 del Error Workflow lo registró. La evidencia está en `pruebas/corrida_20261216-170512/`.
+- **Pendiente:** PG-01, la prueba de ida y vuelta por Gmail.
+
+## 16-12-2026 (noche) · Prueba real por Gmail
+
+### 13. Los correos de prueba no entraban al agente
+- **Qué pasó:** el filtro exigía la dirección con el alias «+calbuco» y los correos llegaban a la dirección normal.
+- **Decisión:** la cuenta se creó solo para este trabajo, así que el agente lee todos los correos de Recibidos y descarta los que no son reclamos, como lo haría la analista. El filtro quedó en `in:inbox -from:me`. No toma Spam ni los correos que envía la propia cuenta.
+
+### 14. Los casos nuevos pasaban también por la ruta de duplicado
+- **Qué pasó:** al editar el workflow se activó «Always Output Data» en cinco nodos. En `1C. IF Duplicado`, esa opción agrega un elemento vacío a la primera salida, y cada caso nuevo dejaba además un registro falso de «duplicado».
+- **Decisión:** se desactivó en los cinco nodos. La ejecución 627 comprobó que un caso nuevo ya no pasa por esa ruta.
+
+### 15. PG-01: correo real, de ida y vuelta
+- **Resultado:** ejecución 635. Un correo sobre F-911, enviado por Andrea desde otra cuenta, quedó «Pendiente de revisión humana», en Finanzas, y recibió respuesta en el mismo hilo. Antes, dos correos sin proveedor identificable (ejecuciones 606 y 617) recibieron una solicitud de antecedentes.
+- **Pendiente:** repetir la batería completa el 20-12-2026, porque la corrida 20261216-170512 es anterior a estos ajustes de la entrada.

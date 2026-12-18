@@ -42,13 +42,13 @@
             {
               "id": "ed4d6cc1-0674-424f-9094-85dd2c342f7f",
               "name": "body.message_id",
-              "value": "MSG-REC-01",
+              "value": "=MSG-REC-01-{{ $execution.id }}",
               "type": "string"
             },
             {
               "id": "719fe50a-a808-44c8-b59a-099461e62eec",
               "name": "body.thread_id",
-              "value": "THR-REC-01",
+              "value": "=THR-REC-01-{{ $execution.id }}",
               "type": "string"
             },
             {
@@ -516,6 +516,16 @@
                 "operation": "false",
                 "singleValue": true
               }
+            },
+            {
+              "id": "b00dc3d5-07d9-54de-a1e0-70d381e73214",
+              "leftValue": "={{ $json.factura_ok }}",
+              "rightValue": false,
+              "operator": {
+                "type": "boolean",
+                "operation": "false",
+                "singleValue": true
+              }
             }
           ],
           "combinator": "or"
@@ -556,7 +566,7 @@
             {
               "id": "7713e0f7-1914-41b8-a925-e6737a666c2d",
               "name": "motivo_derivacion",
-              "value": "={{ [\n  $json.monto_reclamado > $json.UMBRAL_MONTO ? 'Regla de negocio: monto ' + $json.monto_reclamado + ' supera ' + $json.UMBRAL_MONTO : null,\n  $json.categoria === 'diferencia_importe' ? 'Regla de negocio: diferencia de importe (decide Finanzas)' : null,\n  $json.categoria === 'ajuste_compensacion' ? 'Regla de negocio: solicitud de ajuste o compensación (decide Finanzas)' : null,\n  $json.categoria === 'multiples_asuntos' ? 'Regla de negocio: varios asuntos en un correo (separar y priorizar)' : null,\n  $json.categoria === 'respuesta_anterior' ? 'Regla de negocio: reclamo sobre respuesta anterior (revisar historial)' : null,\n  $json.distancia_min > $json.UMBRAL_DISTANCIA ? 'Confianza de búsqueda: distancia ' + $json.distancia_min + ' supera umbral ' + $json.UMBRAL_DISTANCIA : null,\n  $json.proveedor_estado_erp === 'suspendido' ? 'Regla de negocio: proveedor suspendido en el ERP' : null,\n  $json.proveedor_estado_erp === 'no_encontrado' ? 'Identificación dudosa: el código de proveedor no existe en el ERP' : null,\n  $json.proveedor_estado_erp === 'no_coincide' ? 'Identificación dudosa: el ERP no confirmó el mismo código de proveedor del correo' : null,\n  $json.erp_ok === false ? 'El ERP no respondió: no se inventa el estado (protocolo, falla del ERP)' : null,\n  $json.parse_ok === false ? 'Salida del modelo no válida' : null\n].filter(Boolean).join(' | ') }}",
+              "value": "={{ [\n  $json.monto_reclamado > $json.UMBRAL_MONTO ? 'Regla de negocio: monto ' + $json.monto_reclamado + ' supera ' + $json.UMBRAL_MONTO : null,\n  $json.categoria === 'diferencia_importe' ? 'Regla de negocio: diferencia de importe (decide Finanzas)' : null,\n  $json.categoria === 'ajuste_compensacion' ? 'Regla de negocio: solicitud de ajuste o compensación (decide Finanzas)' : null,\n  $json.categoria === 'multiples_asuntos' ? 'Regla de negocio: varios asuntos en un correo (separar y priorizar)' : null,\n  $json.categoria === 'respuesta_anterior' ? 'Regla de negocio: reclamo sobre respuesta anterior (revisar historial)' : null,\n  $json.distancia_min > $json.UMBRAL_DISTANCIA ? 'Confianza de búsqueda: distancia ' + $json.distancia_min + ' supera umbral ' + $json.UMBRAL_DISTANCIA : null,\n  $json.proveedor_estado_erp === 'suspendido' ? 'Regla de negocio: proveedor suspendido en el ERP' : null,\n  $json.proveedor_estado_erp === 'no_encontrado' ? 'Identificación dudosa: el código de proveedor no existe en el ERP' : null,\n  $json.proveedor_estado_erp === 'no_coincide' ? 'Identificación dudosa: el ERP no confirmó el mismo código de proveedor del correo' : null,\n  $json.erp_ok === false ? 'El ERP no respondió: no se inventa el estado (protocolo, falla del ERP)' : null,\n  $json.factura_estado === 'no_encontrada' ? 'Verificación de factura: el folio no existe en el registro de facturas' : null,\n  $json.factura_estado === 'otro_proveedor' ? 'Verificación de factura: el folio no corresponde al proveedor del correo' : null,\n  $json.factura_estado === 'monto_distinto' ? 'Verificación de factura: el monto del correo no coincide con el registrado' : null,\n  $json.factura_estado === 'error' ? 'No se pudo consultar el registro de facturas: no se inventa el resultado' : null,\n  $json.parse_ok === false ? 'Salida del modelo no válida' : null\n].filter(Boolean).join(' | ') }}",
               "type": "string"
             },
             {
@@ -773,7 +783,7 @@
     },
     {
       "parameters": {
-        "jsCode": "// Contrato de salida para el sistema que envía el correo (y evidencia de la prueba)\nconst j = $json;\nreturn [{ json: { respuesta: {\n  thread_id: j.thread_id, message_id: j.message_id,\n  estado: j.estado, decision: j.decision, area_responsable: j.area_responsable,\n  motivo_derivacion: j.motivo_derivacion,\n  categoria: j.categoria ?? null, proveedor: j.proveedor ?? null, folios: j.folios ?? [],\n  monto_reclamado: j.monto_reclamado ?? null, asuntos: j.asuntos ?? [],\n  resumen: j.resumen ?? null, hechos_declarados: j.hechos_declarados ?? null, datos_comprobados: j.datos_comprobados ?? null,\n  evidencia: {\n    herramienta_llamadas: j.herramienta_llamadas ?? 0, erp_intentos: j.erp_intentos ?? null, erp_reintento: j.erp_reintento ?? null, herramienta: j.herramienta_evidencia ?? [],\n    erp_ok: j.erp_ok ?? null, proveedor_estado_erp: j.proveedor_estado_erp ?? null, proveedor_nombre_erp: j.proveedor_nombre_erp ?? null, kb_recuperados: j.kb_recuperados ?? [], distancia_min: j.distancia_min ?? null,\n    umbral_distancia: j.UMBRAL_DISTANCIA ?? null,\n  },\n  respuesta_proveedor: j.respuesta_proveedor ?? null,\n  procesado_en: new Date().toISOString(),\n} } }];"
+        "jsCode": "// Contrato de salida para el sistema que envía el correo (y evidencia de la prueba)\nconst j = $json;\nreturn [{ json: { respuesta: {\n  thread_id: j.thread_id, message_id: j.message_id,\n  estado: j.estado, decision: j.decision, area_responsable: j.area_responsable,\n  motivo_derivacion: j.motivo_derivacion,\n  categoria: j.categoria ?? null, proveedor: j.proveedor ?? null, folios: j.folios ?? [],\n  monto_reclamado: j.monto_reclamado ?? null, asuntos: j.asuntos ?? [],\n  resumen: j.resumen ?? null, hechos_declarados: j.hechos_declarados ?? null, datos_comprobados: j.datos_comprobados ?? null,\n  evidencia: {\n    herramienta_llamadas: j.herramienta_llamadas ?? 0, erp_intentos: j.erp_intentos ?? null, erp_reintento: j.erp_reintento ?? null, herramienta: j.herramienta_evidencia ?? [],\n    erp_ok: j.erp_ok ?? null, proveedor_estado_erp: j.proveedor_estado_erp ?? null, proveedor_nombre_erp: j.proveedor_nombre_erp ?? null, kb_recuperados: j.kb_recuperados ?? [], distancia_min: j.distancia_min ?? null,\n    factura_estado: j.factura_estado ?? null, factura_verificaciones: j.factura_verificaciones ?? [],\n    umbral_distancia: j.UMBRAL_DISTANCIA ?? null,\n  },\n  respuesta_proveedor: j.respuesta_proveedor ?? null,\n  procesado_en: new Date().toISOString(),\n} } }];"
       },
       "id": "ae7e449f-e78a-4923-96af-a813468ea2c1",
       "name": "12. Armar respuesta",
@@ -828,7 +838,7 @@
           "options": {
             "caseSensitive": true,
             "leftValue": "",
-            "typeValidation": "loose",
+            "typeValidation": "strict",
             "version": 2
           },
           "conditions": [
@@ -1290,9 +1300,9 @@
     {
       "parameters": {
         "operation": "executeQuery",
-        "query": "INSERT INTO reclamos (\n  caso_id, thread_id, remitente, asunto, fecha_recepcion,\n  categoria, proveedor, folios, monto_reclamado, proveedor_estado_erp, distancia_min,\n  estado, decision, area_responsable, requiere_revision_humana, motivo_derivacion, resumen)\nSELECT\n  d->>'caso_id', d->>'thread_id', d->>'remitente', d->>'asunto', (d->>'fecha_recepcion')::timestamptz,\n  d->>'categoria', d->>'proveedor',\n  ARRAY(SELECT jsonb_array_elements_text(COALESCE(d->'folios', '[]'::jsonb))),\n  NULLIF(d->>'monto_reclamado', '')::numeric, d->>'proveedor_estado_erp', NULLIF(d->>'distancia_min', '')::numeric,\n  d->>'estado', d->>'decision', d->>'area_responsable', (d->>'requiere_revision_humana')::boolean,\n  d->>'motivo_derivacion', d->>'resumen'\nFROM (SELECT $1::jsonb AS d) AS entrada\nON CONFLICT (caso_id) DO NOTHING\nRETURNING caso_id, estado, area_responsable;",
+        "query": "INSERT INTO reclamos (\n  caso_id, thread_id, remitente, asunto, fecha_recepcion,\n  categoria, proveedor, folios, monto_reclamado, proveedor_estado_erp, distancia_min, factura_estado,\n  estado, decision, area_responsable, requiere_revision_humana, motivo_derivacion, resumen)\nSELECT\n  d->>'caso_id', d->>'thread_id', d->>'remitente', d->>'asunto', (d->>'fecha_recepcion')::timestamptz,\n  d->>'categoria', d->>'proveedor',\n  ARRAY(SELECT jsonb_array_elements_text(COALESCE(d->'folios', '[]'::jsonb))),\n  NULLIF(d->>'monto_reclamado', '')::numeric, d->>'proveedor_estado_erp', NULLIF(d->>'distancia_min', '')::numeric, d->>'factura_estado',\n  d->>'estado', d->>'decision', d->>'area_responsable', (d->>'requiere_revision_humana')::boolean,\n  d->>'motivo_derivacion', d->>'resumen'\nFROM (SELECT $1::jsonb AS d) AS entrada\nON CONFLICT (caso_id) DO NOTHING\nRETURNING caso_id, estado, area_responsable;",
         "options": {
-          "queryReplacement": "={{ [ JSON.stringify((() => { const r = $json.respuesta; const c = $('1. Normalizar correo').first().json; return { caso_id: c.caso_id, thread_id: r.thread_id ?? c.thread_id, remitente: c.remitente, asunto: c.asunto, fecha_recepcion: c.fecha_recepcion, categoria: r.categoria, proveedor: r.proveedor, folios: r.folios ?? [], monto_reclamado: r.monto_reclamado, proveedor_estado_erp: r.evidencia?.proveedor_estado_erp ?? null, distancia_min: r.evidencia?.distancia_min ?? null, estado: r.estado, decision: r.decision, area_responsable: r.area_responsable, requiere_revision_humana: !['ASIGNACION_AUTOMATICA','DESCARTAR'].includes(r.decision), motivo_derivacion: r.motivo_derivacion, resumen: r.resumen }; })()) ] }}"
+          "queryReplacement": "={{ [ JSON.stringify((() => { const r = $json.respuesta; const c = $('1. Normalizar correo').first().json; return { caso_id: c.caso_id, thread_id: r.thread_id ?? c.thread_id, remitente: c.remitente, asunto: c.asunto, fecha_recepcion: c.fecha_recepcion, categoria: r.categoria, proveedor: r.proveedor, folios: r.folios ?? [], monto_reclamado: r.monto_reclamado, proveedor_estado_erp: r.evidencia?.proveedor_estado_erp ?? null, distancia_min: r.evidencia?.distancia_min ?? null, factura_estado: r.evidencia?.factura_estado ?? null, estado: r.estado, decision: r.decision, area_responsable: r.area_responsable, requiere_revision_humana: !['ASIGNACION_AUTOMATICA','DESCARTAR'].includes(r.decision), motivo_derivacion: r.motivo_derivacion, resumen: r.resumen }; })()) ] }}"
         }
       },
       "id": "6439e60a-6f60-4719-be1c-d6c2a1abe8b2",
@@ -1484,8 +1494,8 @@
     },
     {
       "parameters": {
-        "content": "## Proyecto final · Grupo Uno\n1. Pegar en **0. Parámetros → LOG_WF_ID** el ID de *Grupo_Uno_RegistroLog* (está en su URL).\n2. Settings → **Error Workflow** = *Grupo_Uno_ErrorWorkflow*.\n3. Persistencia: `reclamos` (caso_id = message_id). Logs: `registro_logs`.\n4. Validaciones: duplicado (1B), entrada legible (2), monto y JSON del modelo (7).\n5. Regla de negocio: monto > UMBRAL_MONTO → *Stop and Error* después de responder.\n6. Entrada: Gmail Trigger (correos a claudiachangbarahona+calbuco@gmail.com) o webhook de pruebas. La respuesta sale por el mismo canal.",
-        "height": 240,
+        "content": "## Proyecto final · Grupo Uno\n1. Pegar en **0. Parámetros → LOG_WF_ID** el ID de *Grupo_Uno_RegistroLog* (está en su URL).\n2. Settings → **Error Workflow** = *Grupo_Uno_ErrorWorkflow*.\n3. Persistencia: `reclamos` (caso_id = message_id). Logs: `registro_logs`.\n4. Validaciones: duplicado (1B), entrada legible (2), monto y JSON del modelo (7), facturas contra el registro (7B y 7C).\n5. Regla de negocio: monto > UMBRAL_MONTO → *Stop and Error* después de responder.\n6. Entrada: Gmail Trigger (correos a claudiachangbarahona@gmail.com; lee todos los recibidos y descarta los que no son reclamos) o webhook de pruebas. La respuesta sale por el mismo canal.",
+        "height": 288,
         "width": 620
       },
       "id": "2ed4d71e-d491-42a8-88a1-581952c8a54c",
@@ -1521,10 +1531,12 @@
         },
         "simple": false,
         "filters": {
-          "q": "to:claudiachangbarahona+calbuco@gmail.com",
+          "q": "in:inbox -from:me",
           "includeSpamTrash": false
         },
-        "options": {}
+        "options": {
+          "downloadAttachments": false
+        }
       }
     },
     {
@@ -1668,6 +1680,108 @@
         },
         "options": {}
       }
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT COALESCE(jsonb_agg(jsonb_build_object(\n  'folio', folio, 'proveedor', proveedor, 'razon_social', razon_social,\n  'monto_total', monto_total, 'estado_registro', estado_registro) ORDER BY folio), '[]'::jsonb) AS facturas\nFROM facturas\nWHERE folio IN (SELECT upper(trim(x)) FROM jsonb_array_elements_text($1::jsonb) AS x);",
+        "options": {
+          "queryReplacement": "={{ [ JSON.stringify($json.folios ?? []) ] }}"
+        }
+      },
+      "id": "492b041f-e131-51ff-a7f5-e380831e17e6",
+      "name": "7B. Buscar facturas",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "position": [
+        2590,
+        110
+      ],
+      "credentials": {
+        "postgres": {
+          "name": "Postgres pgvector (lab_rag)"
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 1000,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Verifica cada folio contra el registro de facturas (paso fijo, sin IA)\nconst j = $('7. Validar salida del agente').first().json;\nconst r = $input.first()?.json ?? {};\nconst fallo = !Array.isArray(r.facturas);                 // la consulta no respondió\nconst registro = new Map((r.facturas ?? []).map(f => [f.folio, f]));\nconst folios = [...new Set((j.folios ?? []).map(f => String(f).trim().toUpperCase()).filter(Boolean))];\nconst limpio = s => String(s ?? '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]/g, '');\nconst codigo = (String(j.proveedor ?? '').match(/P-\\d+/i) ?? [null])[0]?.toUpperCase() ?? null;\nconst esDelProveedor = f => codigo ? f.proveedor === codigo : limpio(f.razon_social) === limpio(j.proveedor);\n\nconst factura_verificaciones = fallo ? [] : folios.map(folio => {\n  const f = registro.get(folio);\n  if (!f) return { folio, resultado: 'no_encontrada' };\n  if (!j.proveedor) return { folio, resultado: 'sin_proveedor' };       // no se asocia un proveedor solo por el folio\n  if (!esDelProveedor(f)) return { folio, resultado: 'otro_proveedor' }; // no se informa de quién es\n  const registrado = Number(f.monto_total);\n  // el monto se compara solo si el correo trae un único folio; con varios no se sabe a cuál corresponde\n  const distinto = folios.length === 1 && j.monto_reclamado != null && Number(j.monto_reclamado) !== registrado;\n  return { folio, resultado: distinto ? 'monto_distinto' : 'verificada', monto_registrado: registrado, estado_registro: f.estado_registro };\n});\nconst hay = x => factura_verificaciones.some(v => v.resultado === x);\nconst factura_estado = !folios.length || !j.es_reclamo ? 'no_consultada'\n  : fallo ? 'error'\n  : ['otro_proveedor', 'no_encontrada', 'monto_distinto', 'sin_proveedor'].find(hay) ?? 'verificada';\nconst texto = { verificada: 'existe y corresponde al proveedor', monto_distinto: 'corresponde al proveedor, con un monto distinto al del correo',\n  no_encontrada: 'no está en el registro', otro_proveedor: 'no corresponde al proveedor del correo', sin_proveedor: 'sin proveedor para comparar' };\nconst detalle = factura_verificaciones.map(v => `${v.folio} ${texto[v.resultado]}`).join('; ');\nreturn [{ json: {\n  ...j,\n  factura_verificaciones, factura_estado,\n  factura_ok: ['verificada', 'no_consultada'].includes(factura_estado),\n  datos_comprobados: [j.datos_comprobados, detalle ? 'Registro de facturas: ' + detalle + '.' : ''].filter(Boolean).join(' '),\n} }];\n"
+      },
+      "id": "affb375f-ae2b-501e-b235-91cb52ff255d",
+      "name": "7C. Verificar facturas",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2700,
+        110
+      ]
+    },
+    {
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "={{ $('0. Parámetros').first().json.LOG_WF_ID }}"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "caso_id": "={{ $('1. Normalizar correo').first().json.caso_id }}",
+            "paso": "={{ ['no_encontrada','otro_proveedor','monto_distinto'].includes($json.factura_estado) ? 'falla de datos' : 'verificación de factura' }}",
+            "dato_clave": "=factura: {{ $json.factura_estado }} | {{ ($json.factura_verificaciones || []).map(f => f.folio + ': ' + f.resultado).join(', ') || 'sin folio' }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "caso_id",
+              "displayName": "caso_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "paso",
+              "displayName": "paso",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "dato_clave",
+              "displayName": "dato_clave",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        },
+        "options": {
+          "waitForSubWorkflow": true
+        }
+      },
+      "id": "2e126038-5d54-548c-9273-1e4a552578d1",
+      "name": "Log · verificación de factura",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [
+        2810,
+        260
+      ]
     }
   ],
   "connections": {
@@ -1835,7 +1949,7 @@
       "main": [
         [
           {
-            "node": "8. IF ¿Es reclamo?",
+            "node": "7B. Buscar facturas",
             "type": "main",
             "index": 0
           },
@@ -2150,6 +2264,33 @@
         [
           {
             "node": "13B. Responder duplicado",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "7B. Buscar facturas": {
+      "main": [
+        [
+          {
+            "node": "7C. Verificar facturas",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "7C. Verificar facturas": {
+      "main": [
+        [
+          {
+            "node": "8. IF ¿Es reclamo?",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Log · verificación de factura",
             "type": "main",
             "index": 0
           }

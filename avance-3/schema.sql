@@ -6,6 +6,7 @@
 --   1. kb_reclamos_calbuco  base de conocimiento vectorial (RAG)
 --   2. reclamos             persistencia: un registro por correo procesado
 --   3. registro_logs        trazabilidad: una fila por paso del workflow y por falla
+--   4. facturas             registro simulado de facturas para verificar folio, proveedor y monto
 --
 -- Servicio: pgvector del laboratorio (compose.pgvector.yaml), base lab_rag
 --   Desde n8n:      host pgvector · puerto 5432 · base lab_rag · usuario lab
@@ -18,13 +19,13 @@ CREATE EXTENSION IF NOT EXISTS vector;
 
 -- ----------------------------------------------------------------------------
 -- 1. Base de conocimiento (Avance 2)
---    8 fragmentos de los 4 documentos del Caso D con su vector real de
+--    13 fragmentos de los 4 documentos del Caso D con su vector real de
 --    gemini-embedding-001 (3072 dimensiones). La carga la hace el workflow
 --    Grupo_Uno_CargaBaseConocimiento.json; no se insertan vectores a mano.
 -- ----------------------------------------------------------------------------
 CREATE TABLE IF NOT EXISTS kb_reclamos_calbuco (
     id          SERIAL       PRIMARY KEY,
-    codigo      VARCHAR(10)  UNIQUE NOT NULL,   -- KB-01 ... KB-08
+    codigo      VARCHAR(10)  UNIQUE NOT NULL,   -- KB-01 ... KB-13
     documento   VARCHAR(80)  NOT NULL,          -- documento de origen del Caso D
     titulo      VARCHAR(120) NOT NULL,
     texto       TEXT         NOT NULL,
@@ -94,7 +95,7 @@ CREATE INDEX IF NOT EXISTS idx_reclamos_estado ON reclamos (estado);
 --    validación, un duplicado o una falla dejan su rastro aquí aunque nunca
 --    lleguen a tener fila en reclamos.
 --    paso: 'validación de entrada', 'validación de duplicado', 'búsqueda RAG',
---          'decisión del agente', 'derivación', 'persistencia',
+--          'decisión del agente', 'verificación de factura', 'derivación', 'persistencia',
 --          'falla transitoria', 'falla de datos', 'falla de decisión del negocio'
 -- ----------------------------------------------------------------------------
 CREATE TABLE IF NOT EXISTS registro_logs (
@@ -106,6 +107,32 @@ CREATE TABLE IF NOT EXISTS registro_logs (
 );
 
 CREATE INDEX IF NOT EXISTS idx_registro_logs_caso ON registro_logs (caso_id, id);
+
+-- ----------------------------------------------------------------------------
+-- 4. Registro simulado de facturas (también lo carga Grupo_Uno_MaestroFacturas.json)
+-- ----------------------------------------------------------------------------
+-- Registro SIMULADO de facturas de Calbuco. Folio, proveedor, fechas, orden de compra y
+-- monto salen de las facturas del Caso D (REC-01 a REC-04). El estado es un supuesto del
+-- laboratorio. F-912 no identifica al emisor, por eso queda sin proveedor.
+CREATE TABLE IF NOT EXISTS facturas (
+    folio             VARCHAR(20)   PRIMARY KEY,
+    proveedor         VARCHAR(20),
+    razon_social      VARCHAR(120),
+    orden_compra      VARCHAR(20),
+    fecha_emision     DATE          NOT NULL,
+    fecha_vencimiento DATE          NOT NULL,
+    monto_total       NUMERIC(14,0) NOT NULL CHECK (monto_total > 0),
+    estado_registro   VARCHAR(30)   NOT NULL DEFAULT 'registrada'
+);
+INSERT INTO facturas (folio, proveedor, razon_social, orden_compra, fecha_emision, fecha_vencimiento, monto_total) VALUES
+  ('F-910', 'P-101', 'Servicios Industriales P-101 SpA', 'OC-9102', '2026-11-12', '2026-12-12', 380800),
+  ('F-911', 'P-102', 'Suministros Técnicos P-102 Ltda.',  'OC-9114', '2026-11-15', '2026-12-15', 773500),
+  ('F-912', NULL,    NULL,                               'OC-9122', '2026-11-20', '2026-12-20', 452200),
+  ('F-913', 'P-101', 'Servicios Industriales P-101 SpA', 'OC-9130', '2026-11-18', '2026-12-18', 309400)
+ON CONFLICT (folio) DO NOTHING;
+-- Resultado de la verificación en cada caso: verificada | no_encontrada | otro_proveedor |
+-- monto_distinto | sin_proveedor | error | no_consultada
+ALTER TABLE reclamos ADD COLUMN IF NOT EXISTS factura_estado TEXT;
 
 -- ----------------------------------------------------------------------------
 -- Consulta de trazabilidad: historia completa de un caso
