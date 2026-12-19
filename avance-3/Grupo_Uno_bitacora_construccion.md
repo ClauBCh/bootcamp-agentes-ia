@@ -90,3 +90,35 @@ Las filas de estas pruebas se borran antes de ejecutar el registro oficial de pr
 ### 15. PG-01: correo real, de ida y vuelta
 - **Resultado:** ejecución 635. Un correo sobre F-911, enviado por Andrea desde otra cuenta, quedó «Pendiente de revisión humana», en Finanzas, y recibió respuesta en el mismo hilo. Antes, dos correos sin proveedor identificable (ejecuciones 606 y 617) recibieron una solicitud de antecedentes.
 - **Pendiente:** repetir la batería completa el 20-12-2026, porque la corrida 20261216-170512 es anterior a estos ajustes de la entrada.
+
+## 16-12-2026 (noche) · Aviso interno al área
+
+### 16. El área responsable no se enteraba del caso
+- **Qué pasó:** el agente respondía al proveedor y guardaba el caso, pero nadie de Finanzas, Cuentas por Pagar o Adquisiciones recibía un aviso; tenían que revisar la tabla `reclamos`.
+- **Decisión:** se agregaron los nodos `16. Preparar aviso al área`, `16B. Avisar al área por Gmail` y `Log · aviso al área`. Si el caso entró por Gmail y quedó asignado o derivado a una persona, el área recibe un correo con el número de caso, el proveedor, la factura, el monto y el motivo. Las llamadas por webhook (pruebas) no generan aviso. Los buzones están en `0. Parámetros` (`CORREO_FINANZAS`, `CORREO_CUENTAS_POR_PAGAR`, `CORREO_ADQUISICIONES`); hoy apuntan a un buzón de prueba. Si Gmail falla, el aviso no se reintenta y `registro_logs` anota «no se pudo avisar».
+- **Evidencia:** ejecución 643, lanzada desde el editor de n8n; aviso a Cuentas por Pagar del caso MSG-REC-01-643 (`evidencias/Grupo_Uno_GM-02_aviso_interno.png`).
+- **Pendiente detectado el 19-12:** el JSON de la entrega (exportado a las 22:12 del 16-12) no tenía estos nodos. Se exportó de nuevo el 19-12 (53 nodos, sin claves).
+
+## 19-12-2026 · Revisión antes de la entrega
+
+### 17. El docker-compose se ajustó para instalar en otro equipo
+- **Qué cambió:** se agregaron chequeos de salud (n8n parte cuando `postgres` y `pgvector` están listos), el visor `adminer` en `127.0.0.1:8080`, la versión de PostgreSQL fija (17.6) y `URL_PUBLICA` pasó a ser opcional (por defecto `http://localhost:5690`).
+- **Decisión:** se actualizó la sección 3 de la documentación (cinco servicios, puertos y prueba sin ngrok) y `.env.example` dejó de usar ejemplos entre `< >`, porque `source .env` falla con esos signos.
+
+### 18. La matriz de pruebas debía mostrar lo esperado frente a lo obtenido
+- **Qué pasó:** el profesor pidió que cada prueba indique qué se esperaba y qué resultó. La primera matriz resumía PF-01 a PF-05 en una fila y describía mal PE-01 y PE-02.
+- **Decisión:** `Grupo_Uno_Matriz_Casos_de_Prueba_v2.xlsx` y el registro en Google Sheets tienen una fila por prueba con el resultado ESPERADO (escrito antes de ejecutar) y el OBTENIDO (respuesta real del agente). PE-01 quedó como falla de datos (no llega a la IA) y PE-02 como falla transitoria (el ERP responde 500).
+
+### 19. El motivo de la asignación automática se confundía con la revisión humana
+- **Qué pasó:** los casos asignados al área decían «Sin reglas de derivación activadas», que puede leerse como que el caso no se derivó. Además, `requiere_revision_humana` se veía vacío en el visor.
+- **Diagnóstico:** el campo nunca estuvo vacío: la columna es `NOT NULL` y una consulta mostró `false` en todos los casos sin revisión humana; el visor mostraba `false` como celda en blanco.
+- **Decisión:** el nodo `11B` ahora dice «No se activaron reglas de revisión humana». El nodo `12. Armar respuesta` calcula `requiere_revision_humana` (true o false), que se devuelve en la respuesta, se guarda en `reclamos` y aparece en `registro_logs`. Se actualizaron las 14 filas antiguas con el texto nuevo. Las evidencias del 16-12 conservan el texto anterior, porque es lo que respondió el agente ese día.
+
+### 20. Diagramas y documentos alineados con lo construido
+- **Decisión:** la arquitectura muestra el nodo 16-16B y el aviso al área; el TO-BE incluye «avisar al área por correo» en las dos tareas de cierre del agente. Se agregó el requerimiento RF-09 en la documentación técnica y el diseño técnico, y se actualizaron README, presentación y backlog.
+- **Pendiente:** repetir la batería completa el 20-12-2026 (incluido GM-02, el aviso al área) y confirmar la vigencia en la matriz. Se adelantó al 19-12 (ver 21).
+
+### 21. Vigencia confirmada antes de la entrega
+- **Batería:** se repitió el 19-12 a las 13:58 por la URL pública (`pruebas/corrida_20261219-135840/`): 14 de 14 coinciden. PF-01 y PF-04 ya muestran «No se activaron reglas de revisión humana». Los tiempos llegaron a 3 minutos por el túnel; ninguna prueba falló.
+- **Prueba real por Gmail:** a las 14:47 Makarena escribió desde su correo «Consulta Factura F-910». El agente respondió en el mismo hilo a los 39 segundos (caso 1a28f6a6de8d49e3) y envió a los 36 segundos el aviso a Cuentas por Pagar: estado Derivado, P-101 vigente y F-910 verificada en el registro de facturas. Evidencia: `evidencias/Grupo_Uno_PG-01_respuesta_proveedor_19-12.png` y `evidencias/Grupo_Uno_GM-02_aviso_interno_19-12.png`.
+- **Pendiente:** la revisión cruzada de la instalación (componente 14) y GM-01, el correo sin código de proveedor, que no se repitió.

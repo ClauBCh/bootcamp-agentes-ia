@@ -2,21 +2,21 @@
 
 **Grupo Uno:** Andrea Vásquez, Claudia Barahona, Makarena Ampuero y Wilson Navarrete · Bootcamp Agentes IA, Skillnest / Banco de Chile · Diciembre de 2026
 
-**Qué hace.** Recibe reclamos por Gmail, los clasifica con IA usando las políticas del caso, verifica al proveedor en el ERP y la factura en un registro, asigna el área y responde en el mismo hilo. Las decisiones sobre dinero, los datos que no calzan y los casos dudosos pasan a una persona. Cada caso, paso y falla queda en PostgreSQL con el mismo número.
+**Qué hace.** Recibe reclamos por Gmail, los clasifica con IA usando las políticas del caso, verifica al proveedor en el ERP y la factura en un registro, asigna el área, responde en el mismo hilo y avisa por correo al área responsable. Las decisiones sobre dinero, los datos que no calzan y los casos dudosos pasan a una persona. Cada caso, paso y falla queda en PostgreSQL con el mismo número.
 
 ![Arquitectura](diagrama/Grupo_Uno_Arquitectura_logica_final.png)
 
 **Instalar en cuatro pasos** (detalle y comandos exactos en [DOCUMENTACION.md](DOCUMENTACION.md), sección 3)
 
-1. `cp .env.example .env`, completar los valores y ejecutar `docker compose up -d`.
-2. Crear las tablas con `schema.sql` y las seis credenciales en n8n (http://localhost:5690).
-3. Importar y ejecutar `base-conocimiento/Grupo_Uno_CargaBaseConocimiento.json`.
-4. Importar y publicar, en orden: `Grupo_Uno_RegistroLog`, `Grupo_Uno_ErrorWorkflow` y `Grupo_Uno_AgenteFinal`.
+1. `cp .env.example .env`, completar los valores y ejecutar `docker compose up -d`.  
+2. Crear las tablas con `schema.sql` y las seis credenciales en n8n ([http://localhost:5690](http://localhost:5690)).  
+3. Importar y ejecutar `base-conocimiento/Grupo_Uno_CargaBaseConocimiento.json`.  
+4. Importar y publicar, en orden: `Grupo_Uno_RegistroLog`, `Grupo_Uno_ErrorWorkflow` y `Grupo_Uno_AgenteFinal`. En `0. Parámetros`, poner el ID de `Grupo_Uno_RegistroLog` en `LOG_WF_ID` y los correos de cada área en `CORREO_FINANZAS`, `CORREO_CUENTAS_POR_PAGAR` y `CORREO_ADQUISICIONES`.
 
-**Probar.** `python3 pruebas/Grupo_Uno_ejecutar_pruebas.py` corre 14 pruebas y guarda la evidencia. Última corrida: 14 de 14 coinciden, 16-12-2026 ([resumen](pruebas/corrida_20261216-170512/00_resumen.md)). El correo real por Gmail (PG-01) también cumple.
+**Probar.** `python3 pruebas/Grupo_Uno_ejecutar_pruebas.py` corre 14 pruebas y guarda la evidencia. Última corrida: 14 de 14 coinciden, 19-12-2026 ([resumen](pruebas/corrida_20261219-135840/00_resumen.md)). El correo real por Gmail también cumple: el 19-12 el proveedor recibió respuesta en el mismo hilo y Cuentas por Pagar el aviso interno, ambos en menos de un minuto.
 
 | Carpeta o archivo | Contenido |
-|---|---|
+| :---- | :---- |
 | `Grupo_Uno_*.json`, `base-conocimiento/` | Workflows de n8n |
 | `schema.sql`, `docker-compose.yml`, `.env.example` | Base de datos y servicios |
 | `diagrama/` | AS-IS, TO-BE, arquitectura y modelo de datos (versión 1.1, con lo planificado en gris) |

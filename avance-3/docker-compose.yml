@@ -75,6 +75,12 @@ services:
     volumes:
       - ./api-lab/servidor.py:/app/servidor.py:ro
 
+  adminer:
+    image: adminer:4
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8080:8080"
+
 volumes:
   n8n_data:
   postgres_data:

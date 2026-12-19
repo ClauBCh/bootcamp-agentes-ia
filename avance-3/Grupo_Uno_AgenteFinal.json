@@ -5,34 +5,35 @@
       "parameters": {
         "httpMethod": "POST",
         "path": "calbuco-reclamos-final",
+        "authentication": "headerAuth",
         "responseMode": "responseNode",
-        "options": {},
-        "authentication": "headerAuth"
+        "options": {}
       },
-      "id": "26e2f7ba-91f7-4e26-96be-f9849817c9d4",
+      "id": "b056c551-e380-4a7f-a5fe-744f16293ff8",
       "name": "Webhook reclamos (POST)",
       "type": "n8n-nodes-base.webhook",
       "typeVersion": 2,
       "position": [
         0,
-        0
+        -16
       ],
       "webhookId": "grupo-uno-calbuco-reclamos-avance2",
       "credentials": {
         "httpHeaderAuth": {
+          "id": "FvdtrD81A5J6NivL",
           "name": "Token webhook Calbuco"
         }
       }
     },
     {
       "parameters": {},
-      "id": "7205a4f1-c705-4f5c-9edd-176de2e86fd7",
+      "id": "db6f9d13-f3f6-4b70-b9ad-eae92f2ac506",
       "name": "Prueba manual",
       "type": "n8n-nodes-base.manualTrigger",
       "typeVersion": 1,
       "position": [
         0,
-        220
+        208
       ]
     },
     {
@@ -73,13 +74,13 @@
         },
         "options": {}
       },
-      "id": "51be5cff-1973-4b34-a377-257c865ea244",
+      "id": "a5d3107c-a9e9-47c3-bdfa-fd707f67ae51",
       "name": "Caso de prueba (REC-01)",
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.4,
       "position": [
-        200,
-        220
+        208,
+        208
       ]
     },
     {
@@ -109,32 +110,50 @@
               "name": "MODO_PRUEBAS",
               "value": false,
               "type": "boolean"
+            },
+            {
+              "id": "3b1f0c52-6a1d-4c0e-9d55-0c5a7a4e1601",
+              "name": "CORREO_FINANZAS",
+              "value": "correo-del-area@ejemplo.cl",
+              "type": "string"
+            },
+            {
+              "id": "3b1f0c52-6a1d-4c0e-9d55-0c5a7a4e1602",
+              "name": "CORREO_CUENTAS_POR_PAGAR",
+              "value": "correo-del-area@ejemplo.cl",
+              "type": "string"
+            },
+            {
+              "id": "3b1f0c52-6a1d-4c0e-9d55-0c5a7a4e1603",
+              "name": "CORREO_ADQUISICIONES",
+              "value": "correo-del-area@ejemplo.cl",
+              "type": "string"
             }
           ]
         },
         "includeOtherFields": true,
         "options": {}
       },
-      "id": "1c093a03-0333-4902-adcd-20bff6faa0eb",
+      "id": "165dde2d-a0d1-4f05-a5af-416f116d557d",
       "name": "0. Parámetros",
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.4,
       "position": [
-        220,
-        0
+        224,
+        -16
       ]
     },
     {
       "parameters": {
         "jsCode": "// Normaliza el correo que llega por webhook (o desde la prueba manual)\nconst b = $json.body ?? $json;\nconst asunto = String(b.asunto ?? b.subject ?? '').trim();\nconst cuerpo = String(b.cuerpo ?? b.text ?? b.mensaje ?? '').trim();\nconst p = $('0. Parámetros').first().json;\nconst message_id = String(b.message_id ?? b.id ?? 'MSG-' + Date.now()).trim();\nreturn [{ json: {\n  caso_id: message_id,          // identificador del caso en reclamos y registro_logs\n  message_id,\n  thread_id: b.thread_id ?? b.threadId ?? 'THR-' + Date.now(),\n  remitente: b.from ?? b.remitente ?? 'desconocido',\n  fecha_recepcion: b.fecha ?? new Date().toISOString(),\n  asunto,\n  cuerpo,\n  adjunto_legible: b.adjunto_legible !== false,\n  entrada_legible: cuerpo.length >= 15 && b.adjunto_legible !== false,   // cuerpo suficiente y adjunto legible\n  texto_busqueda: (asunto + '. ' + cuerpo).slice(0, 4000),\n  UMBRAL_MONTO: p.UMBRAL_MONTO,\n  UMBRAL_DISTANCIA: (p.MODO_PRUEBAS === true && b.umbral_distancia !== undefined) ? Number(b.umbral_distancia) : p.UMBRAL_DISTANCIA,   // solo el entorno de pruebas puede cambiar el umbral\n} }];"
       },
-      "id": "2446c927-c162-4cad-a1c2-be8504f7c93a",
+      "id": "08f799f9-928d-4d67-b0e1-72d1356a7887",
       "name": "1. Normalizar correo",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        440,
-        0
+        448,
+        -16
       ]
     },
     {
@@ -162,13 +181,13 @@
         },
         "options": {}
       },
-      "id": "9d2594dc-7e1c-43dc-b223-3cd48ff0615f",
+      "id": "46f0ab17-29e1-4748-b33e-5fcb49d5a77a",
       "name": "2. IF Entrada legible",
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
       "position": [
         1360,
-        0
+        -16
       ]
     },
     {
@@ -182,22 +201,23 @@
         "jsonBody": "={{ JSON.stringify({ model: 'models/gemini-embedding-001', taskType: 'RETRIEVAL_QUERY', content: { parts: [ { text: $json.texto_busqueda } ] } }) }}",
         "options": {}
       },
-      "id": "88209767-8320-4f79-aa92-0e051e3323ef",
+      "id": "c8b64082-41f0-4ced-b0b4-ef9de1277727",
       "name": "3. Embedding del correo",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        1580,
-        -80
+        1600,
+        16
       ],
-      "credentials": {
-        "httpHeaderAuth": {
-          "name": "Gemini real (AI Studio)"
-        }
-      },
       "retryOnFail": true,
       "maxTries": 3,
-      "waitBetweenTries": 1000
+      "waitBetweenTries": 1000,
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "uUcdlzoHUuzQJ8Gi",
+          "name": "Gemini real (AI Studio)"
+        }
+      }
     },
     {
       "parameters": {
@@ -207,32 +227,33 @@
           "queryReplacement": "={{ [ '[' + $json.embedding.values.join(',') + ']' ] }}"
         }
       },
-      "id": "511349e5-f17f-4a6e-8239-e885045c87f1",
+      "id": "4d6694e7-7b4e-4448-aeb4-dcc9cf2356c5",
       "name": "4. Buscar en base de conocimiento",
       "type": "n8n-nodes-base.postgres",
       "typeVersion": 2.5,
       "position": [
-        1800,
-        -80
+        1808,
+        -96
       ],
+      "alwaysOutputData": true,
       "credentials": {
         "postgres": {
+          "id": "Q8MPmrbsMqu5CctY",
           "name": "Postgres pgvector (lab_rag)"
         }
-      },
-      "alwaysOutputData": true
+      }
     },
     {
       "parameters": {
         "jsCode": "// Arma el contexto recuperado (RAG) que va dentro del prompt del agente\nconst correo = $('1. Normalizar correo').first().json;\nconst filas = $input.all().map(i => i.json).filter(r => r.codigo);\nconst contexto = filas.map(r => `[${r.codigo}] ${r.titulo} (distancia ${r.distancia}): ${r.texto}`).join('\\n\\n');\nconst distancias = filas.map(r => Number(r.distancia));\nreturn [{ json: {\n  ...correo,\n  kb_recuperados: filas.map(r => ({ codigo: r.codigo, titulo: r.titulo, distancia: Number(r.distancia) })),\n  distancia_min: distancias.length ? Math.min(...distancias) : null,\n  contexto: contexto || 'SIN_RESULTADOS: la base de conocimiento no devolvio fragmentos.',\n} }];"
       },
-      "id": "7bebf670-5c09-492d-9b8e-17433f68ab9a",
+      "id": "d03496a2-42d0-4623-9766-154328d872e1",
       "name": "5. Preparar contexto RAG",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        2020,
-        -80
+        2032,
+        -96
       ]
     },
     {
@@ -245,13 +266,13 @@
           "returnIntermediateSteps": true
         }
       },
-      "id": "9649b357-8b8d-41e7-984d-79cd5b8fceb0",
+      "id": "9e5fce46-7e8c-4616-9900-0c5f779c1325",
       "name": "6. AI Agent reclamos",
       "type": "@n8n/n8n-nodes-langchain.agent",
       "typeVersion": 1.7,
       "position": [
-        2260,
-        -80
+        2272,
+        -96
       ],
       "retryOnFail": true,
       "maxTries": 3,
@@ -264,16 +285,17 @@
           "temperature": 0
         }
       },
-      "id": "c52fb99b-72d0-442d-a3d2-2f145c52fca3",
+      "id": "97689f9e-fc96-43e2-9601-f7a01184b3d9",
       "name": "Groq Chat Model",
       "type": "@n8n/n8n-nodes-langchain.lmChatGroq",
       "typeVersion": 1,
       "position": [
-        2180,
-        140
+        2112,
+        144
       ],
       "credentials": {
         "groqApi": {
+          "id": "8UpjhnPs8uiCPm17",
           "name": "Groq account"
         }
       }
@@ -281,16 +303,15 @@
     {
       "parameters": {
         "sessionIdType": "customKey",
-        "sessionKey": "={{ $json.thread_id }}",
-        "contextWindowLength": 5
+        "sessionKey": "={{ $json.thread_id }}"
       },
-      "id": "f75d2e17-9594-4ef1-b274-cb99ef290798",
+      "id": "be02b216-c171-4352-a2cc-0f2ae7a4622b",
       "name": "Memoria por hilo",
       "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
       "typeVersion": 1.3,
       "position": [
-        2300,
-        140
+        2272,
+        128
       ]
     },
     {
@@ -307,19 +328,19 @@
               "type": "string"
             }
           ]
-        },
-        "optimizeResponse": false
+        }
       },
-      "id": "62e7cf3e-296b-4714-9f09-a3e11f118582",
+      "id": "2f0e062f-66e9-4317-8eb9-67cc3fdd1353",
       "name": "consultar_proveedor_erp",
       "type": "@n8n/n8n-nodes-langchain.toolHttpRequest",
       "typeVersion": 1.1,
       "position": [
-        2420,
-        140
+        2432,
+        128
       ],
       "credentials": {
         "httpHeaderAuth": {
+          "id": "2SbabExDhodOpHxj",
           "name": "Lab API Key (X-API-Key)"
         }
       }
@@ -328,13 +349,13 @@
       "parameters": {
         "jsCode": "// Lee la salida del agente, la valida y deja evidencia de la herramienta\nconst ctx = $('5. Preparar contexto RAG').first().json;\nconst raw = String($json.output ?? '');\nlet p, parse_ok = true;\ntry {\n  const m = raw.replace(/```json|```/gi, '').match(/\\{[\\s\\S]*\\}/);\n  p = JSON.parse(m ? m[0] : raw);\n} catch (e) {\n  parse_ok = false;\n  p = { es_reclamo: true, categoria: 'otro', proveedor: null, folios: [], monto_reclamado: null, asuntos: [],\n        datos_completos: false, area_sugerida: 'Adquisiciones', erp_consultado: false, erp_estado: 'no_consultado',\n        resumen: 'Salida del modelo no legible: ' + raw.slice(0, 200) };\n}\nconst CATS = ['consulta_estado','diferencia_importe','respuesta_anterior','ajuste_compensacion','multiples_asuntos','informacion_incompleta','otro'];\nif (!CATS.includes(p.categoria)) p.categoria = 'otro';\n// monto: null si no se informa; nunca 0\nlet monto = p.monto_reclamado;\nif (typeof monto === 'string') monto = Number(monto.replace(/[^0-9]/g, '')) || null;\nif (!monto) monto = null;\n// evidencia real de la herramienta (intermediateSteps del AI Agent)\nconst pasos = ($json.intermediateSteps ?? []).map(s => ({\n  herramienta: s.action?.tool, entrada: s.action?.toolInput, observacion: String(s.observation ?? '').slice(0, 400),\n}));\nconst llamadas = pasos.filter(s => s.herramienta === 'consultar_proveedor_erp');\n// Lee lo que el ERP respondio de verdad (no lo que el modelo dice que respondio)\nconst obs = llamadas.map(s => s.observacion).join(' ');\nconst erp_error = /falla interna|error 5|50[0-4]|429|timeout|ECONNREFUSED|ENOTFOUND|could not|no respond|demasiadas/i.test(obs);\nconst erp_no_encontrado = /no encontrado|404/i.test(obs);\nconst est = obs.match(/\"estado\"\\s*:\\s*\"(\\w+)\"/);\nlet proveedor_estado_erp = erp_error ? 'error' : erp_no_encontrado ? 'no_encontrado' : (est ? est[1] : (llamadas.length ? 'desconocido' : 'no_consultado'));\nconst nom = obs.match(/\"nombre\"\\s*:\\s*\"([^\"]+)\"/);\n// el ERP debe devolver el mismo código de proveedor que trae el correo\nconst codErp = obs.match(/\"codigo\"\\s*:\\s*\"([^\"]+)\"/);\nconst consulta_erp_ok = llamadas.length > 0 && !erp_error && !erp_no_encontrado;   // el ERP respondió con datos\nconst proveedor_coincide = !consulta_erp_ok || !p.proveedor || (!!codErp && codErp[1].trim().toUpperCase() === String(p.proveedor).trim().toUpperCase());\nif (!proveedor_coincide) proveedor_estado_erp = 'no_coincide';\nconst folios = Array.isArray(p.folios) ? p.folios : [];\nreturn [{ json: {\n  thread_id: ctx.thread_id, message_id: ctx.message_id, remitente: ctx.remitente, fecha_recepcion: ctx.fecha_recepcion,\n  es_reclamo: p.es_reclamo === true, categoria: p.categoria, proveedor: p.proveedor || null, folios,\n  monto_reclamado: monto, asuntos: p.asuntos ?? [],\n  datos_completos: p.datos_completos === true && !!p.proveedor && folios.length > 0,\n  area_sugerida: p.area_sugerida || 'Adquisiciones',\n  hechos_declarados: p.hechos_declarados ?? '', datos_comprobados: p.datos_comprobados ?? '', resumen: p.resumen ?? '',\n  herramienta_llamadas: llamadas.length, herramienta_evidencia: llamadas,\n  proveedor_estado_erp, proveedor_nombre_erp: nom ? nom[1] : null,\n  // si hay codigo de proveedor, la consulta debe haberse hecho y respondido bien\n  erp_ok: /^P-\\d+/.test(String(p.proveedor ?? '')) ? (llamadas.length > 0 && !erp_error && proveedor_coincide) : true,\n  parse_ok, kb_recuperados: ctx.kb_recuperados, distancia_min: ctx.distancia_min,\n  UMBRAL_MONTO: ctx.UMBRAL_MONTO, UMBRAL_DISTANCIA: ctx.UMBRAL_DISTANCIA,\n} }];"
       },
-      "id": "a4a20f85-83f3-4c05-a795-7c560498458e",
+      "id": "daf6b0ea-adcf-452b-af8b-b87e4eb0aa24",
       "name": "7. Validar salida del agente",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        2580,
-        -80
+        2592,
+        -96
       ]
     },
     {
@@ -362,13 +383,13 @@
         },
         "options": {}
       },
-      "id": "d6a2e866-ca4f-47ed-b833-da5e1f5f4be5",
+      "id": "d573ee17-38f9-438e-a63f-2f555ca8c2b3",
       "name": "8. IF ¿Es reclamo?",
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
       "position": [
         2800,
-        -80
+        -96
       ]
     },
     {
@@ -406,13 +427,13 @@
         },
         "options": {}
       },
-      "id": "4120d8bd-44bf-4de5-859f-338023b4d522",
+      "id": "4281f7e1-e57c-4100-a426-ad96ad5ec85a",
       "name": "9. IF Datos mínimos",
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
       "position": [
-        3020,
-        -160
+        3024,
+        -176
       ]
     },
     {
@@ -518,7 +539,7 @@
               }
             },
             {
-              "id": "b00dc3d5-07d9-54de-a1e0-70d381e73214",
+              "id": "f1c7a3de-5b0e-5c55-9d0a-6c1f00000010",
               "leftValue": "={{ $json.factura_ok }}",
               "rightValue": false,
               "operator": {
@@ -532,13 +553,13 @@
         },
         "options": {}
       },
-      "id": "72d9579c-2110-4b21-81df-32cbc278c4a2",
+      "id": "8319f079-25d7-4791-bb43-0b6fc40eaf84",
       "name": "10. IF Derivar a persona",
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
       "position": [
-        3240,
-        -240
+        3248,
+        -336
       ]
     },
     {
@@ -580,13 +601,13 @@
         "includeOtherFields": true,
         "options": {}
       },
-      "id": "3a006fe3-f680-457b-8d5b-87da2f8b2292",
+      "id": "54dee925-ce09-44fa-97d5-71f65671a6c2",
       "name": "11A. Derivación a persona",
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.4,
       "position": [
-        3460,
-        -320
+        3472,
+        -464
       ]
     },
     {
@@ -614,7 +635,7 @@
             {
               "id": "e1114ade-a3d8-42d5-aed1-22c22de9ca96",
               "name": "motivo_derivacion",
-              "value": "Sin reglas de derivación activadas",
+              "value": "No se activaron reglas de revisión humana",
               "type": "string"
             },
             {
@@ -628,13 +649,13 @@
         "includeOtherFields": true,
         "options": {}
       },
-      "id": "5a0bcfac-9af0-45dd-a08c-92dc654ce7ba",
+      "id": "6b66210f-0721-415b-99cd-c8a8354639fa",
       "name": "11B. Asignación automática",
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.4,
       "position": [
-        3460,
-        -160
+        3472,
+        -256
       ]
     },
     {
@@ -676,13 +697,13 @@
         "includeOtherFields": true,
         "options": {}
       },
-      "id": "70aead92-f70d-4b72-9268-f494dab26852",
+      "id": "079a8b0f-bbe3-4745-9cc3-cf08191d6fb9",
       "name": "9B. Pendiente de antecedentes",
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.4,
       "position": [
-        3240,
-        -40
+        3248,
+        -64
       ]
     },
     {
@@ -718,13 +739,13 @@
         "includeOtherFields": true,
         "options": {}
       },
-      "id": "9e37d68c-4ffe-4437-a8e6-0ae11782d014",
+      "id": "110739ac-5c2b-409d-923e-f4c9efd4e2ed",
       "name": "8B. Fuera de alcance",
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.4,
       "position": [
-        3020,
-        80
+        3040,
+        144
       ]
     },
     {
@@ -772,26 +793,26 @@
         "includeOtherFields": true,
         "options": {}
       },
-      "id": "f040eae0-cea7-42b4-9712-12d958e8fac4",
+      "id": "23a61277-5c8e-4a19-8103-e6433478aa7b",
       "name": "2B. Entrada ilegible o vacía",
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.4,
       "position": [
-        1580,
-        180
+        1584,
+        176
       ]
     },
     {
       "parameters": {
-        "jsCode": "// Contrato de salida para el sistema que envía el correo (y evidencia de la prueba)\nconst j = $json;\nreturn [{ json: { respuesta: {\n  thread_id: j.thread_id, message_id: j.message_id,\n  estado: j.estado, decision: j.decision, area_responsable: j.area_responsable,\n  motivo_derivacion: j.motivo_derivacion,\n  categoria: j.categoria ?? null, proveedor: j.proveedor ?? null, folios: j.folios ?? [],\n  monto_reclamado: j.monto_reclamado ?? null, asuntos: j.asuntos ?? [],\n  resumen: j.resumen ?? null, hechos_declarados: j.hechos_declarados ?? null, datos_comprobados: j.datos_comprobados ?? null,\n  evidencia: {\n    herramienta_llamadas: j.herramienta_llamadas ?? 0, erp_intentos: j.erp_intentos ?? null, erp_reintento: j.erp_reintento ?? null, herramienta: j.herramienta_evidencia ?? [],\n    erp_ok: j.erp_ok ?? null, proveedor_estado_erp: j.proveedor_estado_erp ?? null, proveedor_nombre_erp: j.proveedor_nombre_erp ?? null, kb_recuperados: j.kb_recuperados ?? [], distancia_min: j.distancia_min ?? null,\n    factura_estado: j.factura_estado ?? null, factura_verificaciones: j.factura_verificaciones ?? [],\n    umbral_distancia: j.UMBRAL_DISTANCIA ?? null,\n  },\n  respuesta_proveedor: j.respuesta_proveedor ?? null,\n  procesado_en: new Date().toISOString(),\n} } }];"
+        "jsCode": "// Contrato de salida para el sistema que envía el correo (y evidencia de la prueba)\nconst j = $json;\nreturn [{ json: { respuesta: {\n  thread_id: j.thread_id, message_id: j.message_id,\n  estado: j.estado, decision: j.decision, area_responsable: j.area_responsable,\n  motivo_derivacion: j.motivo_derivacion,\n  // true solo si el caso pasa a una persona; false explícito en asignación automática y fuera de alcance\n  requiere_revision_humana: !['ASIGNACION_AUTOMATICA','DESCARTAR'].includes(j.decision),\n  categoria: j.categoria ?? null, proveedor: j.proveedor ?? null, folios: j.folios ?? [],\n  monto_reclamado: j.monto_reclamado ?? null, asuntos: j.asuntos ?? [],\n  resumen: j.resumen ?? null, hechos_declarados: j.hechos_declarados ?? null, datos_comprobados: j.datos_comprobados ?? null,\n  evidencia: {\n    herramienta_llamadas: j.herramienta_llamadas ?? 0, erp_intentos: j.erp_intentos ?? null, erp_reintento: j.erp_reintento ?? null, herramienta: j.herramienta_evidencia ?? [],\n    erp_ok: j.erp_ok ?? null, proveedor_estado_erp: j.proveedor_estado_erp ?? null, proveedor_nombre_erp: j.proveedor_nombre_erp ?? null, kb_recuperados: j.kb_recuperados ?? [], distancia_min: j.distancia_min ?? null,\n    factura_estado: j.factura_estado ?? null, factura_verificaciones: j.factura_verificaciones ?? [],\n    umbral_distancia: j.UMBRAL_DISTANCIA ?? null,\n  },\n  respuesta_proveedor: j.respuesta_proveedor ?? null,\n  procesado_en: new Date().toISOString(),\n} } }];"
       },
-      "id": "ae7e449f-e78a-4923-96af-a813468ea2c1",
+      "id": "5af1c971-9c31-4217-b68a-d39945fefe1f",
       "name": "12. Armar respuesta",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        3700,
-        -120
+        3712,
+        -144
       ]
     },
     {
@@ -800,13 +821,13 @@
         "responseBody": "={{ $('12. Armar respuesta').first().json.respuesta }}",
         "options": {}
       },
-      "id": "dffca615-cc84-45f1-8da1-0ca4a8bcfc86",
+      "id": "b8f43722-8b8a-4e71-8dd7-14dbdd276ca8",
       "name": "13. Responder al webhook",
       "type": "n8n-nodes-base.respondToWebhook",
       "typeVersion": 1.1,
       "position": [
-        4360,
-        -40
+        4368,
+        -64
       ]
     },
     {
@@ -817,20 +838,21 @@
           "queryReplacement": "={{ [ $json.caso_id ] }}"
         }
       },
-      "id": "5647cee0-d21d-4184-bb40-5aa309ed6159",
+      "id": "2472f2be-c154-4e03-be21-107408d72bb8",
       "name": "1B. Buscar duplicado",
       "type": "n8n-nodes-base.postgres",
       "typeVersion": 2.5,
       "position": [
-        660,
-        0
+        672,
+        -16
       ],
+      "alwaysOutputData": true,
       "credentials": {
         "postgres": {
+          "id": "Q8MPmrbsMqu5CctY",
           "name": "Postgres pgvector (lab_rag)"
         }
-      },
-      "alwaysOutputData": true
+      }
     },
     {
       "parameters": {
@@ -857,26 +879,26 @@
         },
         "options": {}
       },
-      "id": "8a6f18e9-bbb0-431a-bbf1-a9e4c3353649",
+      "id": "dc5dd0b1-48bc-4740-b192-596e0c601d3a",
       "name": "1C. IF Duplicado",
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
       "position": [
         880,
-        0
+        -16
       ]
     },
     {
       "parameters": {
         "jsCode": "// El nodo Postgres reemplaza los datos: se recupera el correo normalizado\nreturn [{ json: $('1. Normalizar correo').first().json }];"
       },
-      "id": "1711a21a-d95b-42b2-868c-0aa7168c685a",
+      "id": "aeddba77-e736-4dca-a0d9-93f58c5ce6e7",
       "name": "1D. Continuar con el correo",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        1100,
-        80
+        1104,
+        64
       ]
     },
     {
@@ -893,13 +915,13 @@
         },
         "options": {}
       },
-      "id": "7e79db69-eb7a-4120-923d-6416cf7baa4a",
+      "id": "8f12d768-018d-458f-aa7f-aa94acf6d373",
       "name": "1E. Duplicado: no se procesa",
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.4,
       "position": [
-        1100,
-        -160
+        1104,
+        -176
       ]
     },
     {
@@ -910,13 +932,13 @@
           "responseCode": 409
         }
       },
-      "id": "fa51e146-3124-48c8-96da-ada64cb20026",
+      "id": "d92d00a7-323f-4328-96fe-a42555b25dad",
       "name": "13B. Responder duplicado",
       "type": "n8n-nodes-base.respondToWebhook",
       "typeVersion": 1.1,
       "position": [
-        1540,
-        -160
+        1552,
+        -176
       ]
     },
     {
@@ -973,13 +995,13 @@
           "waitForSubWorkflow": true
         }
       },
-      "id": "88a6f611-a90c-49f8-a633-5e98f8db6d92",
+      "id": "b018a2c0-8f57-4d7e-884f-a7ebeecdc5c2",
       "name": "Log · duplicado",
       "type": "n8n-nodes-base.executeWorkflow",
       "typeVersion": 1.2,
       "position": [
-        1100,
-        -400
+        1104,
+        -416
       ]
     },
     {
@@ -1036,13 +1058,13 @@
           "waitForSubWorkflow": true
         }
       },
-      "id": "0aecff60-e287-4e05-99f1-89871d0d1aff",
+      "id": "60c495f4-46bc-43c3-8869-c6244955c26d",
       "name": "Log · entrada válida",
       "type": "n8n-nodes-base.executeWorkflow",
       "typeVersion": 1.2,
       "position": [
-        1580,
-        -320
+        1584,
+        -384
       ]
     },
     {
@@ -1099,13 +1121,13 @@
           "waitForSubWorkflow": true
         }
       },
-      "id": "92ecb669-1844-4682-bbcc-d69d91aed157",
+      "id": "c6091e55-f660-439d-b6bb-5ca23b8506f3",
       "name": "Log · entrada rechazada",
       "type": "n8n-nodes-base.executeWorkflow",
       "typeVersion": 1.2,
       "position": [
-        1580,
-        -360
+        1584,
+        -656
       ]
     },
     {
@@ -1162,13 +1184,13 @@
           "waitForSubWorkflow": true
         }
       },
-      "id": "a546b018-5536-4c63-b119-c6fbf020e102",
+      "id": "c2c9f394-c7a6-492d-b7be-1e7b344082b1",
       "name": "Log · búsqueda RAG",
       "type": "n8n-nodes-base.executeWorkflow",
       "typeVersion": 1.2,
       "position": [
-        2020,
-        -320
+        2032,
+        -336
       ]
     },
     {
@@ -1225,13 +1247,13 @@
           "waitForSubWorkflow": true
         }
       },
-      "id": "72b565a6-55d5-4633-808e-b15f8d18058b",
+      "id": "cafb143b-f6b0-4150-8cf7-663443f9ae16",
       "name": "Log · consulta ERP",
       "type": "n8n-nodes-base.executeWorkflow",
       "typeVersion": 1.2,
       "position": [
-        2580,
-        -320
+        2592,
+        -336
       ]
     },
     {
@@ -1288,13 +1310,13 @@
           "waitForSubWorkflow": true
         }
       },
-      "id": "0d1a8c7d-c4b3-4f85-8913-d41347bfefce",
+      "id": "6a76299a-5c0f-476f-9f03-0dd544ca136a",
       "name": "Log · decisión del agente",
       "type": "n8n-nodes-base.executeWorkflow",
       "typeVersion": 1.2,
       "position": [
-        2580,
-        -500
+        2592,
+        -512
       ]
     },
     {
@@ -1302,23 +1324,24 @@
         "operation": "executeQuery",
         "query": "INSERT INTO reclamos (\n  caso_id, thread_id, remitente, asunto, fecha_recepcion,\n  categoria, proveedor, folios, monto_reclamado, proveedor_estado_erp, distancia_min, factura_estado,\n  estado, decision, area_responsable, requiere_revision_humana, motivo_derivacion, resumen)\nSELECT\n  d->>'caso_id', d->>'thread_id', d->>'remitente', d->>'asunto', (d->>'fecha_recepcion')::timestamptz,\n  d->>'categoria', d->>'proveedor',\n  ARRAY(SELECT jsonb_array_elements_text(COALESCE(d->'folios', '[]'::jsonb))),\n  NULLIF(d->>'monto_reclamado', '')::numeric, d->>'proveedor_estado_erp', NULLIF(d->>'distancia_min', '')::numeric, d->>'factura_estado',\n  d->>'estado', d->>'decision', d->>'area_responsable', (d->>'requiere_revision_humana')::boolean,\n  d->>'motivo_derivacion', d->>'resumen'\nFROM (SELECT $1::jsonb AS d) AS entrada\nON CONFLICT (caso_id) DO NOTHING\nRETURNING caso_id, estado, area_responsable;",
         "options": {
-          "queryReplacement": "={{ [ JSON.stringify((() => { const r = $json.respuesta; const c = $('1. Normalizar correo').first().json; return { caso_id: c.caso_id, thread_id: r.thread_id ?? c.thread_id, remitente: c.remitente, asunto: c.asunto, fecha_recepcion: c.fecha_recepcion, categoria: r.categoria, proveedor: r.proveedor, folios: r.folios ?? [], monto_reclamado: r.monto_reclamado, proveedor_estado_erp: r.evidencia?.proveedor_estado_erp ?? null, distancia_min: r.evidencia?.distancia_min ?? null, factura_estado: r.evidencia?.factura_estado ?? null, estado: r.estado, decision: r.decision, area_responsable: r.area_responsable, requiere_revision_humana: !['ASIGNACION_AUTOMATICA','DESCARTAR'].includes(r.decision), motivo_derivacion: r.motivo_derivacion, resumen: r.resumen }; })()) ] }}"
+          "queryReplacement": "={{ [ JSON.stringify((() => { const r = $json.respuesta; const c = $('1. Normalizar correo').first().json; return { caso_id: c.caso_id, thread_id: r.thread_id ?? c.thread_id, remitente: c.remitente, asunto: c.asunto, fecha_recepcion: c.fecha_recepcion, categoria: r.categoria, proveedor: r.proveedor, folios: r.folios ?? [], monto_reclamado: r.monto_reclamado, proveedor_estado_erp: r.evidencia?.proveedor_estado_erp ?? null, distancia_min: r.evidencia?.distancia_min ?? null, factura_estado: r.evidencia?.factura_estado ?? null, estado: r.estado, decision: r.decision, area_responsable: r.area_responsable, requiere_revision_humana: r.requiere_revision_humana === true, motivo_derivacion: r.motivo_derivacion, resumen: r.resumen }; })()) ] }}"
         }
       },
-      "id": "6439e60a-6f60-4719-be1c-d6c2a1abe8b2",
+      "id": "f71b452a-c97a-43a9-b71c-cdd4b50fac42",
       "name": "12B. Guardar en reclamos",
       "type": "n8n-nodes-base.postgres",
       "typeVersion": 2.5,
       "position": [
         3920,
-        -120
+        -144
       ],
+      "alwaysOutputData": true,
       "credentials": {
         "postgres": {
+          "id": "Q8MPmrbsMqu5CctY",
           "name": "Postgres pgvector (lab_rag)"
         }
-      },
-      "alwaysOutputData": true
+      }
     },
     {
       "parameters": {
@@ -1332,7 +1355,7 @@
           "value": {
             "caso_id": "={{ $('1. Normalizar correo').first().json.caso_id }}",
             "paso": "derivación",
-            "dato_clave": "=estado: {{ $json.respuesta.estado }} | decisión: {{ $json.respuesta.decision }} | área: {{ $json.respuesta.area_responsable }} | motivo: {{ $json.respuesta.motivo_derivacion }}"
+            "dato_clave": "=estado: {{ $json.respuesta.estado }} | decisión: {{ $json.respuesta.decision }} | área: {{ $json.respuesta.area_responsable }} | revisión humana: {{ $json.respuesta.requiere_revision_humana }} | motivo: {{ $json.respuesta.motivo_derivacion }}"
           },
           "matchingColumns": [],
           "schema": [
@@ -1374,13 +1397,13 @@
           "waitForSubWorkflow": true
         }
       },
-      "id": "3bb1a415-a7d9-43ed-84e4-0dd28cd1b08e",
+      "id": "b343f78b-cb46-4a8d-a7bf-c3628ba6b5f7",
       "name": "Log · decisión final",
       "type": "n8n-nodes-base.executeWorkflow",
       "typeVersion": 1.2,
       "position": [
-        3700,
-        -360
+        3712,
+        -384
       ]
     },
     {
@@ -1437,13 +1460,13 @@
           "waitForSubWorkflow": true
         }
       },
-      "id": "324bd06f-c483-4da7-8594-f273893dcc58",
+      "id": "e9c0cfd1-7df3-4e89-8f63-e52adac169cb",
       "name": "Log · persistencia",
       "type": "n8n-nodes-base.executeWorkflow",
       "typeVersion": 1.2,
       "position": [
         3920,
-        -360
+        -384
       ]
     },
     {
@@ -1470,57 +1493,44 @@
         },
         "options": {}
       },
-      "id": "bc46c29f-508d-46e7-8212-602eba9eebe0",
+      "id": "68cbc090-3894-44ab-850a-801aba6215eb",
       "name": "14. IF Monto sobre umbral",
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
       "position": [
         4800,
-        -120
+        -144
       ]
     },
     {
       "parameters": {
         "errorMessage": "=[{{ $('1. Normalizar correo').first().json.caso_id }}] Monto sobre el umbral ({{ $('12. Armar respuesta').first().json.respuesta.monto_reclamado }} > {{ $('0. Parámetros').first().json.UMBRAL_MONTO }}): requiere la revisión de una persona del área responsable antes de continuar"
       },
-      "id": "208d7aac-2a6d-497e-aa1f-4c27fdf3f940",
+      "id": "d4acdfbf-e537-414e-a9d1-b0c3636a4058",
       "name": "15. Detener por regla de negocio",
       "type": "n8n-nodes-base.stopAndError",
       "typeVersion": 1,
       "position": [
-        5020,
-        -220
+        5024,
+        -240
       ]
     },
     {
       "parameters": {
-        "content": "## Proyecto final · Grupo Uno\n1. Pegar en **0. Parámetros → LOG_WF_ID** el ID de *Grupo_Uno_RegistroLog* (está en su URL).\n2. Settings → **Error Workflow** = *Grupo_Uno_ErrorWorkflow*.\n3. Persistencia: `reclamos` (caso_id = message_id). Logs: `registro_logs`.\n4. Validaciones: duplicado (1B), entrada legible (2), monto y JSON del modelo (7), facturas contra el registro (7B y 7C).\n5. Regla de negocio: monto > UMBRAL_MONTO → *Stop and Error* después de responder.\n6. Entrada: Gmail Trigger (correos a claudiachangbarahona@gmail.com; lee todos los recibidos y descarta los que no son reclamos) o webhook de pruebas. La respuesta sale por el mismo canal.",
-        "height": 288,
+        "content": "## Proyecto final · Grupo Uno\n1. Pegar en **0. Parámetros → LOG_WF_ID** el ID de *Grupo_Uno_RegistroLog* (está en su URL).\n2. Settings → **Error Workflow** = *Grupo_Uno_ErrorWorkflow*.\n3. Persistencia: `reclamos` (caso_id = message_id). Logs: `registro_logs`.\n4. Validaciones: duplicado (1B), entrada legible (2), monto y JSON del modelo (7), facturas contra el registro (7B y 7C).\n5. Regla de negocio: monto > UMBRAL_MONTO → *Stop and Error* después de responder.\n6. Entrada: Gmail Trigger (correos a claudiachangbarahona@gmail.com; lee todos los recibidos y descarta los que no son reclamos) o webhook de pruebas. La respuesta sale por el mismo canal.\n7. Aviso interno: el área responsable recibe un correo (16 y 16B). Los correos de cada área se cambian en **0. Parámetros**.",
+        "height": 330,
         "width": 620
       },
-      "id": "2ed4d71e-d491-42a8-88a1-581952c8a54c",
+      "id": "9b8fb66d-5e9e-4a6e-ba5a-e76feda9a471",
       "name": "Nota proyecto final",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        -40,
-        -620
+        -48,
+        -688
       ]
     },
     {
-      "id": "77a9cfc8-9986-4f31-a4ab-b7ed59b6ea97",
-      "name": "Gmail Trigger (reclamos)",
-      "type": "n8n-nodes-base.gmailTrigger",
-      "typeVersion": 1.3,
-      "position": [
-        0,
-        -260
-      ],
-      "credentials": {
-        "gmailOAuth2": {
-          "name": "Gmail Calbuco (prueba)"
-        }
-      },
       "parameters": {
         "pollTimes": {
           "item": [
@@ -1531,36 +1541,42 @@
         },
         "simple": false,
         "filters": {
-          "q": "in:inbox -from:me",
-          "includeSpamTrash": false
+          "includeSpamTrash": false,
+          "q": "in:inbox -from:me -subject:\"Aviso interno\""
         },
         "options": {
           "downloadAttachments": false
         }
+      },
+      "id": "18d6c874-1026-440f-a9ad-70d02ed67e06",
+      "name": "Gmail Trigger (reclamos)",
+      "type": "n8n-nodes-base.gmailTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        0,
+        -272
+      ],
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "2VQPTbQTlCZcZLuV",
+          "name": "Gmail Calbuco (prueba)"
+        }
       }
     },
     {
-      "id": "7ea148b0-7e42-4b25-aeda-35df5fdeb3c6",
+      "parameters": {
+        "jsCode": "// Convierte el correo de Gmail al mismo formato que recibe el webhook\nconst m = $json;\nconst desde = m.from?.value?.[0]?.address ?? m.from?.text ?? 'desconocido';\nlet cuerpo = String(m.text ?? m.textAsHtml ?? m.snippet ?? '');\n// quita el texto citado de respuestas anteriores (\"El ... escribió:\" / \"On ... wrote:\" / líneas con >)\ncuerpo = cuerpo.split(/\\n\\s*(El .{5,200}escribió:|On .{5,200}wrote:|-{2,}\\s*Mensaje original)/)[0];\ncuerpo = cuerpo.split('\\n').filter(l => !l.trim().startsWith('>')).join('\\n').trim();\nreturn [{ json: { body: {\n  message_id: m.id,              // caso_id = id del mensaje de Gmail\n  thread_id: m.threadId,         // memoria del agente por hilo\n  from: desde,\n  asunto: m.subject ?? '',\n  cuerpo,\n  fecha: m.date ? new Date(m.date).toISOString() : new Date().toISOString(),\n  adjunto_legible: true,\n} } }];"
+      },
+      "id": "a5a5b29d-c894-44f2-aaff-118146bd7348",
       "name": "G0. Gmail → formato del webhook",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        220,
-        -260
-      ],
-      "parameters": {
-        "jsCode": "// Convierte el correo de Gmail al mismo formato que recibe el webhook\nconst m = $json;\nconst desde = m.from?.value?.[0]?.address ?? m.from?.text ?? 'desconocido';\nlet cuerpo = String(m.text ?? m.textAsHtml ?? m.snippet ?? '');\n// quita el texto citado de respuestas anteriores (\"El ... escribió:\" / \"On ... wrote:\" / líneas con >)\ncuerpo = cuerpo.split(/\\n\\s*(El .{5,200}escribió:|On .{5,200}wrote:|-{2,}\\s*Mensaje original)/)[0];\ncuerpo = cuerpo.split('\\n').filter(l => !l.trim().startsWith('>')).join('\\n').trim();\nreturn [{ json: { body: {\n  message_id: m.id,              // caso_id = id del mensaje de Gmail\n  thread_id: m.threadId,         // memoria del agente por hilo\n  from: desde,\n  asunto: m.subject ?? '',\n  cuerpo,\n  fecha: m.date ? new Date(m.date).toISOString() : new Date().toISOString(),\n  adjunto_legible: true,\n} } }];"
-      }
+        224,
+        -272
+      ]
     },
     {
-      "id": "30f666e7-c41e-49e6-bad7-da5582484f82",
-      "name": "13A. IF Entró por Gmail",
-      "type": "n8n-nodes-base.if",
-      "typeVersion": 2.2,
-      "position": [
-        4140,
-        -120
-      ],
       "parameters": {
         "conditions": {
           "options": {
@@ -1584,17 +1600,17 @@
           "combinator": "and"
         },
         "options": {}
-      }
-    },
-    {
-      "id": "a33b27d8-44be-4845-8e19-e44c36f57c0f",
-      "name": "13C. IF Hay respuesta para el proveedor",
+      },
+      "id": "a441b9e1-296c-47c7-9239-ca84bd4ba1d9",
+      "name": "13A. IF Entró por Gmail",
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
       "position": [
-        4360,
-        -300
-      ],
+        4144,
+        -144
+      ]
+    },
+    {
       "parameters": {
         "conditions": {
           "options": {
@@ -1618,24 +1634,18 @@
           "combinator": "and"
         },
         "options": {}
-      }
+      },
+      "id": "ac379acb-f0b8-40d2-bfdd-27316eb9859e",
+      "name": "13C. IF Hay respuesta para el proveedor",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        4368,
+        -320
+      ]
     },
     {
-      "id": "104fc75b-e38a-41e6-911b-747facf5ffb3",
-      "name": "13G. Responder por Gmail (mismo hilo)",
-      "type": "n8n-nodes-base.gmail",
-      "typeVersion": 2.1,
-      "position": [
-        4580,
-        -380
-      ],
-      "credentials": {
-        "gmailOAuth2": {
-          "name": "Gmail Calbuco (prueba)"
-        }
-      },
       "parameters": {
-        "resource": "message",
         "operation": "reply",
         "messageId": "={{ $('1. Normalizar correo').first().json.message_id }}",
         "emailType": "text",
@@ -1645,17 +1655,23 @@
           "replyToSenderOnly": true
         }
       },
-      "webhookId": "859ab112-e31e-4410-b57a-563e44ebc2ca"
+      "id": "4572d201-8158-4bb1-90f5-27c4f8f46886",
+      "name": "13G. Responder por Gmail (mismo hilo)",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        4592,
+        -400
+      ],
+      "webhookId": "859ab112-e31e-4410-b57a-563e44ebc2ca",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "2VQPTbQTlCZcZLuV",
+          "name": "Gmail Calbuco (prueba)"
+        }
+      }
     },
     {
-      "id": "5383e5f5-aec2-4a85-8daa-d0c5bcf67c76",
-      "name": "1F. IF Entró por webhook",
-      "type": "n8n-nodes-base.if",
-      "typeVersion": 2.2,
-      "position": [
-        1320,
-        -160
-      ],
       "parameters": {
         "conditions": {
           "options": {
@@ -1679,7 +1695,15 @@
           "combinator": "and"
         },
         "options": {}
-      }
+      },
+      "id": "31c91b1c-be8d-46d5-93a1-916269770de2",
+      "name": "1F. IF Entró por webhook",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1328,
+        -176
+      ]
     },
     {
       "parameters": {
@@ -1689,35 +1713,36 @@
           "queryReplacement": "={{ [ JSON.stringify($json.folios ?? []) ] }}"
         }
       },
-      "id": "492b041f-e131-51ff-a7f5-e380831e17e6",
+      "id": "bc885f72-9dfb-4d6a-bd67-ab216fa58987",
       "name": "7B. Buscar facturas",
       "type": "n8n-nodes-base.postgres",
       "typeVersion": 2.5,
       "position": [
-        2590,
-        110
+        2592,
+        288
       ],
-      "credentials": {
-        "postgres": {
-          "name": "Postgres pgvector (lab_rag)"
-        }
-      },
       "retryOnFail": true,
       "maxTries": 3,
       "waitBetweenTries": 1000,
+      "credentials": {
+        "postgres": {
+          "id": "Q8MPmrbsMqu5CctY",
+          "name": "Postgres pgvector (lab_rag)"
+        }
+      },
       "onError": "continueRegularOutput"
     },
     {
       "parameters": {
         "jsCode": "// Verifica cada folio contra el registro de facturas (paso fijo, sin IA)\nconst j = $('7. Validar salida del agente').first().json;\nconst r = $input.first()?.json ?? {};\nconst fallo = !Array.isArray(r.facturas);                 // la consulta no respondió\nconst registro = new Map((r.facturas ?? []).map(f => [f.folio, f]));\nconst folios = [...new Set((j.folios ?? []).map(f => String(f).trim().toUpperCase()).filter(Boolean))];\nconst limpio = s => String(s ?? '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]/g, '');\nconst codigo = (String(j.proveedor ?? '').match(/P-\\d+/i) ?? [null])[0]?.toUpperCase() ?? null;\nconst esDelProveedor = f => codigo ? f.proveedor === codigo : limpio(f.razon_social) === limpio(j.proveedor);\n\nconst factura_verificaciones = fallo ? [] : folios.map(folio => {\n  const f = registro.get(folio);\n  if (!f) return { folio, resultado: 'no_encontrada' };\n  if (!j.proveedor) return { folio, resultado: 'sin_proveedor' };       // no se asocia un proveedor solo por el folio\n  if (!esDelProveedor(f)) return { folio, resultado: 'otro_proveedor' }; // no se informa de quién es\n  const registrado = Number(f.monto_total);\n  // el monto se compara solo si el correo trae un único folio; con varios no se sabe a cuál corresponde\n  const distinto = folios.length === 1 && j.monto_reclamado != null && Number(j.monto_reclamado) !== registrado;\n  return { folio, resultado: distinto ? 'monto_distinto' : 'verificada', monto_registrado: registrado, estado_registro: f.estado_registro };\n});\nconst hay = x => factura_verificaciones.some(v => v.resultado === x);\nconst factura_estado = !folios.length || !j.es_reclamo ? 'no_consultada'\n  : fallo ? 'error'\n  : ['otro_proveedor', 'no_encontrada', 'monto_distinto', 'sin_proveedor'].find(hay) ?? 'verificada';\nconst texto = { verificada: 'existe y corresponde al proveedor', monto_distinto: 'corresponde al proveedor, con un monto distinto al del correo',\n  no_encontrada: 'no está en el registro', otro_proveedor: 'no corresponde al proveedor del correo', sin_proveedor: 'sin proveedor para comparar' };\nconst detalle = factura_verificaciones.map(v => `${v.folio} ${texto[v.resultado]}`).join('; ');\nreturn [{ json: {\n  ...j,\n  factura_verificaciones, factura_estado,\n  factura_ok: ['verificada', 'no_consultada'].includes(factura_estado),\n  datos_comprobados: [j.datos_comprobados, detalle ? 'Registro de facturas: ' + detalle + '.' : ''].filter(Boolean).join(' '),\n} }];\n"
       },
-      "id": "affb375f-ae2b-501e-b235-91cb52ff255d",
+      "id": "05ccf6cc-0641-4c8c-8a60-b4f029994e43",
       "name": "7C. Verificar facturas",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        2700,
-        110
+        2704,
+        96
       ]
     },
     {
@@ -1774,16 +1799,125 @@
           "waitForSubWorkflow": true
         }
       },
-      "id": "2e126038-5d54-548c-9273-1e4a552578d1",
+      "id": "5b179993-9061-498d-9716-a484695955e2",
       "name": "Log · verificación de factura",
       "type": "n8n-nodes-base.executeWorkflow",
       "typeVersion": 1.2,
       "position": [
-        2810,
-        260
+        2816,
+        256
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Avisa al área solo si el caso quedó guardado y asignado o derivado.\n// Los llamados por webhook (pruebas) no generan correo.\nconst r = $('12. Armar respuesta').first().json.respuesta;\nconst p = $('0. Parámetros').first().json;\nconst c = $('1. Normalizar correo').first().json;\nconst guardado = !!$json.caso_id;\nconst corresponde = ['ASIGNACION_AUTOMATICA', 'DERIVAR_A_PERSONA'].includes(r.decision);\nif (!guardado || !corresponde || $('Webhook reclamos (POST)').isExecuted) return [];\n\nconst area = r.area_responsable || 'Adquisiciones';\nconst correos = [];\nif (/finanzas/i.test(area)) correos.push(p.CORREO_FINANZAS);\nif (/cuentas por pagar/i.test(area)) correos.push(p.CORREO_CUENTAS_POR_PAGAR);\nif (/adquisiciones/i.test(area) || !correos.length) correos.push(p.CORREO_ADQUISICIONES);\n\nconst revisar = r.decision === 'DERIVAR_A_PERSONA';\nconst folios = (r.folios || []).join(', ') || 'sin folio';\nconst monto = r.monto_reclamado ? '$' + String(r.monto_reclamado).replace(/\\B(?=(\\d{3})+(?!\\d))/g, '.') : 'no informado';\nconst mensaje = [\n  revisar ? 'Hay un reclamo que necesita la decisión de una persona de su área.' : 'Hay un reclamo nuevo asignado a su área.',\n  '',\n  'Área: ' + area,\n  'N° de caso: ' + c.caso_id,\n  'Estado: ' + r.estado,\n  'Proveedor: ' + (r.proveedor || 'sin identificar') + ' (' + c.remitente + ')',\n  'Factura: ' + folios,\n  'Monto informado: ' + monto,\n  'Motivo: ' + (revisar ? r.motivo_derivacion : 'asignación automática; no requiere una decisión previa'),\n  '',\n  'Resumen: ' + (r.resumen || '-'),\n  'Datos comprobados: ' + (r.datos_comprobados || '-'),\n  '',\n  'Aviso automático del agente de reclamos · Distribuidora Calbuco. No responda este correo.',\n].join('\\n');\nreturn [{ json: { para: [...new Set(correos.filter(Boolean))].join(', '), area, asunto: 'Aviso interno · ' + area + ' · ' + folios + ' · Caso ' + c.caso_id, mensaje } }];"
+      },
+      "id": "3b1f0c52-6a1d-4c0e-9d55-0c5a7a4e1611",
+      "name": "16. Preparar aviso al área",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        4140,
+        -560
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "message",
+        "operation": "send",
+        "sendTo": "={{ $json.para }}",
+        "subject": "={{ $json.asunto }}",
+        "emailType": "text",
+        "message": "={{ $json.mensaje }}",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "id": "3b1f0c52-6a1d-4c0e-9d55-0c5a7a4e1612",
+      "name": "16B. Avisar al área por Gmail",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        4360,
+        -560
+      ],
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "2VQPTbQTlCZcZLuV",
+          "name": "Gmail Calbuco (prueba)"
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 2,
+      "waitBetweenTries": 3000,
+      "onError": "continueRegularOutput",
+      "webhookId": "4ba73cc8-448d-45b5-9272-b3f5ddbc9e25"
+    },
+    {
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "={{ $('0. Parámetros').first().json.LOG_WF_ID }}"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "caso_id": "={{ $('1. Normalizar correo').first().json.caso_id }}",
+            "paso": "aviso_area",
+            "dato_clave": "={{ $json.error ? 'no se pudo avisar a ' + $('16. Preparar aviso al área').first().json.area : 'aviso enviado a ' + $('16. Preparar aviso al área').first().json.area }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "caso_id",
+              "displayName": "caso_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "paso",
+              "displayName": "paso",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "dato_clave",
+              "displayName": "dato_clave",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        },
+        "options": {
+          "waitForSubWorkflow": true
+        }
+      },
+      "id": "3b1f0c52-6a1d-4c0e-9d55-0c5a7a4e1613",
+      "name": "Log · aviso al área",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [
+        4580,
+        -560
       ]
     }
   ],
+  "pinData": {},
   "connections": {
     "Webhook reclamos (POST)": {
       "main": [
@@ -1901,6 +2035,17 @@
         ]
       ]
     },
+    "6. AI Agent reclamos": {
+      "main": [
+        [
+          {
+            "node": "7. Validar salida del agente",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
     "Groq Chat Model": {
       "ai_languageModel": [
         [
@@ -1929,17 +2074,6 @@
           {
             "node": "6. AI Agent reclamos",
             "type": "ai_tool",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "6. AI Agent reclamos": {
-      "main": [
-        [
-          {
-            "node": "7. Validar salida del agente",
-            "type": "main",
             "index": 0
           }
         ]
@@ -2096,6 +2230,17 @@
         ]
       ]
     },
+    "13. Responder al webhook": {
+      "main": [
+        [
+          {
+            "node": "14. IF Monto sobre umbral",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
     "1B. Buscar duplicado": {
       "main": [
         [
@@ -2164,15 +2309,9 @@
             "node": "13A. IF Entró por Gmail",
             "type": "main",
             "index": 0
-          }
-        ]
-      ]
-    },
-    "13. Responder al webhook": {
-      "main": [
-        [
+          },
           {
-            "node": "14. IF Monto sobre umbral",
+            "node": "16. Preparar aviso al área",
             "type": "main",
             "index": 0
           }
@@ -2296,17 +2435,41 @@
           }
         ]
       ]
+    },
+    "16. Preparar aviso al área": {
+      "main": [
+        [
+          {
+            "node": "16B. Avisar al área por Gmail",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "16B. Avisar al área por Gmail": {
+      "main": [
+        [
+          {
+            "node": "Log · aviso al área",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
     }
   },
   "active": false,
   "settings": {
     "executionOrder": "v1",
     "callerPolicy": "workflowsFromSameOwner",
-    "errorWorkflow": "e4yWKLHUAW8BHStw"
+    "errorWorkflow": "e4yWKLHUAW8BHStw",
+    "binaryMode": "separate",
+    "timeSavedMode": "fixed",
+    "availableInMCP": false
   },
-  "pinData": {},
-  "meta": {
-    "templateCredsSetupCompleted": true
-  },
+  "versionId": "b016ddb1-e65a-401c-936d-4082828991d4",
+  "meta": null,
+  "id": "q3HOshrrOfqgnjEx",
   "tags": []
 }
