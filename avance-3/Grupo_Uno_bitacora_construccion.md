@@ -121,4 +121,5 @@ Las filas de estas pruebas se borran antes de ejecutar el registro oficial de pr
 ### 21. Vigencia confirmada antes de la entrega
 - **Batería:** se repitió el 19-12 a las 13:58 por la URL pública (`pruebas/corrida_20261219-135840/`): 14 de 14 coinciden. PF-01 y PF-04 ya muestran «No se activaron reglas de revisión humana». Los tiempos llegaron a 3 minutos por el túnel; ninguna prueba falló.
 - **Prueba real por Gmail:** a las 14:47 Makarena escribió desde su correo «Consulta Factura F-910». El agente respondió en el mismo hilo a los 39 segundos (caso 1a28f6a6de8d49e3) y envió a los 36 segundos el aviso a Cuentas por Pagar: estado Derivado, P-101 vigente y F-910 verificada en el registro de facturas. Evidencia: `evidencias/Grupo_Uno_PG-01_respuesta_proveedor_19-12.png` y `evidencias/Grupo_Uno_GM-02_aviso_interno_19-12.png`.
-- **Pendiente:** la revisión cruzada de la instalación (componente 14) y GM-01, el correo sin código de proveedor, que no se repitió.
+- **Revisión cruzada de la instalación (componente 14):** Makarena y Andrea siguieron la sección 3 de la documentación y levantaron n8n; los pasos se entienden. Con esto quedan 15 de 16 componentes cerrados.
+- **Pendiente:** ensayar la demo y grabar el video (componente 16), y GM-01, el correo sin código de proveedor, que no se repitió.
